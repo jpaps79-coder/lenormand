@@ -320,7 +320,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 <script>
 const {
   useState,
-  useCallback
+  useCallback,
+  useEffect
 } = React;
 const CARDS = [{
   id: 1,
@@ -460,12 +461,12 @@ const CARDS = [{
 }, {
   id: 28,
   name: "Man",
-  key: "male querent, a man",
+  key: "the querent",
   cat: "person"
 }, {
   id: 29,
   name: "Woman",
-  key: "female querent, a woman",
+  key: "the counterpart — the main other person in the question",
   cat: "person"
 }, {
   id: 30,
@@ -560,6 +561,25 @@ function isPartnerContext(question, neighborIds) {
 }
 // Shared yes/no gate: only questions phrased as a direct yes/no ask get a verdict word.
 // Open questions ("what does X look like", "how is Y going") get a descriptive close instead.
+// Love/dating questions change how Bear and Woman read (Oct 18 convention).
+const LOVE_RE = /\b(love|loves|loved|relationship|dating|date|dates|romance|romantic|marry|marriage|engage(?:d|ment)?|boyfriend|girlfriend|husband|wife|crush|soulmate|attracted|attraction|interested in me|like me|likes me|hook ?up|kiss|intimate|intimacy|seeing each other|significant man|significant other|partner|ex)\b/i;
+function isLoveQuestion(q) {
+  return !!q && LOVE_RE.test(q);
+}
+
+// Soft wording check run before drawing. Returns a list of plain-language issues.
+function checkQuestionWording(q) {
+  const t = (q || "").trim();
+  if (!t) return [];
+  const issues = [];
+  if (/\band\/or\b/i.test(t) || (t.match(/\?/g) || []).length > 1 || /\b(and|also)\s+(will|is|are|does|do|can|did|would|has|have)\b/i.test(t)) issues.push("it asks more than one thing — pick one question");
+  if (/\b(or|vs\.?|versus|either)\b/i.test(t)) issues.push("it's an either/or — ask about one option");
+  if (/\bshould\b/i.test(t)) issues.push("it uses \"should\" — ask what will happen, not what to do");
+  if (/\b(not|never|no one|nobody|nothing|won't|don't|doesn't|isn't|aren't|wasn't|can't|couldn't|wouldn't)\b/i.test(t) || /n['’]t\b/i.test(t)) issues.push("it's phrased as a negative — ask it in the positive");
+  if (/\b(finally|obviously|surely|really|isn['’]t it|don['’]t you think)\b/i.test(t)) issues.push("the wording leads toward an answer");
+  if (isYesNo(t) && !/\b(by|before|within|until|next|this|tomorrow|tonight|today|week|weeks|month|months|year|days?|weekend|end of|january|february|march|april|may|june|july|august|september|october|november|december|christmas|new year|20\d\d|\d+\s*(days?|weeks?|months?))\b/i.test(t)) issues.push("there's no deadline — add a timeframe");
+  return issues;
+}
 function isYesNo(q) {
   return q && /^(will|is|are|does|do|can|should|would|has|have|was|were|shall|might|could|may|am|going to|is there|are there)\b/i.test(q.trim());
 }
@@ -591,8 +611,8 @@ const CORE = {
   25: "The Ring is commitment — a relationship, a contract. It seals what it touches.",
   26: "The Book holds secrets and the unknown — or a body of learning not yet opened.",
   27: "The Letter carries news — an invitation, results, documents arriving in written form.",
-  28: "The Man is the adult male figure — the querent if male, or a significant man in the situation.",
-  29: "The Woman is the adult female figure — the querent if female, or a significant woman in the situation.",
+  28: "The Man is the querent — the person asking.",
+  29: "The Woman is the counterpart — the main other person in the question, whatever their gender.",
   30: "The Lilies bring wisdom — aging, maturity, the quality of seasoned experience.",
   31: "The Sun is happiness and energy — it brings things to light and shows them as they are.",
   32: "The Moon carries recognition and romance — emotions, dreams, the felt currents of the matter.",
@@ -603,10 +623,10 @@ const CORE = {
 };
 const COMBOS = [{
   ids: [24, 28],
-  note: "Heart beside Man: romantic feeling is present, directed toward or from a male figure."
+  note: "Heart beside Man: romantic feeling is present, directed toward or from the querent."
 }, {
   ids: [24, 29],
-  note: "Heart beside Woman: romantic feeling is present, directed toward or from a female figure."
+  note: "Heart beside Woman: romantic feeling is present, directed toward or from the counterpart."
 }, {
   ids: [24, 25],
   note: "Heart and Ring: a romantic commitment, or love becoming formalized."
@@ -642,40 +662,40 @@ const COMBOS = [{
   note: "Ring and Mice: a bond is being slowly eroded — trust or fidelity at risk."
 }, {
   ids: [25, 28],
-  note: "Ring beside Man: a commitment involving a male figure, formal or deepening."
+  note: "Ring beside Man: a commitment involving the querent, formal or deepening."
 }, {
   ids: [25, 29],
-  note: "Ring beside Woman: a commitment involving a female figure, formal or deepening."
+  note: "Ring beside Woman: a commitment involving the counterpart, formal or deepening."
 }, {
   ids: [25, 33],
   note: "Ring and Key: a commitment is sealed with certainty — this one holds."
 }, {
   ids: [28, 18],
-  note: "Man and Dog: a loyal male friend or trustworthy man in the querent's circle."
+  note: "Man and Dog: loyalty and trust around the querent."
 }, {
   ids: [29, 18],
-  note: "Woman and Dog: a loyal female friend or trustworthy woman in the querent's circle."
+  note: "Woman and Dog: a loyal, trustworthy counterpart — a friend."
 }, {
   ids: [28, 7],
-  note: "Man beside Snake: a deceptive or complicated male figure — proceed with care."
+  note: "Man beside Snake: a deceptive or complicated situation around the querent — proceed with care."
 }, {
   ids: [29, 7],
-  note: "Woman beside Snake: a deceptive or complicated female figure, or a female rival."
+  note: "Woman beside Snake: a deceptive or complicated situation around the counterpart, or a rival."
 }, {
   ids: [28, 14],
-  note: "Man and Fox: a cunning male figure operating with self-interested motives."
+  note: "Man and Fox: cunning or self-interest at work around the querent."
 }, {
   ids: [29, 14],
-  note: "Woman and Fox: a cunning female figure operating with strategic self-interest."
+  note: "Woman and Fox: cunning or strategic self-interest around the counterpart."
 }, {
   ids: [28, 15],
-  note: "Man and Bear: a powerful, authoritative male figure — a boss, protector, or father figure."
+  note: "Man and Bear: power and authority around the querent."
 }, {
   ids: [29, 15],
-  note: "Woman and Bear: a powerful female figure — authority, maternal strength, or significant resources."
+  note: "Woman and Bear: a powerful counterpart — authority, strength, or significant resources."
 }, {
   ids: [28, 29],
-  note: "Man and Woman together: the couple — two people in direct relation to each other."
+  note: "Man and Woman together: the querent and the counterpart in direct relation to each other."
 }, {
   ids: [21, 3],
   note: "Mountain and Ship: a journey or move is blocked or significantly delayed."
@@ -753,16 +773,16 @@ const COMBOS = [{
   note: "Ship and House: a foreign residence, or a move involving distance."
 }, {
   ids: [6, 28],
-  note: "Clouds beside Man: confusion or uncertainty surrounds a male figure."
+  note: "Clouds beside Man: confusion or uncertainty surrounds the querent."
 }, {
   ids: [6, 29],
-  note: "Clouds beside Woman: confusion or uncertainty surrounds a female figure."
+  note: "Clouds beside Woman: confusion or uncertainty surrounds the counterpart."
 }, {
   ids: [8, 28],
-  note: "Coffin beside Man: a significant ending for or around a male figure."
+  note: "Coffin beside Man: a significant ending for or around the querent."
 }, {
   ids: [8, 29],
-  note: "Coffin beside Woman: a significant ending for or around a female figure."
+  note: "Coffin beside Woman: a significant ending for or around the counterpart."
 }, {
   ids: [10, 24],
   note: "Scythe and Heart: a sudden romantic severance — something emotional is cut."
@@ -774,25 +794,25 @@ const COMBOS = [{
   note: "Lilies and Heart: mature, sensual love — a peaceful and established romantic feeling."
 }, {
   ids: [30, 28],
-  note: "Lilies beside Man: a mature or older male figure, or sensual energy around him."
+  note: "Lilies beside Man: maturity, or sensual energy around the querent."
 }, {
   ids: [32, 24],
   note: "Moon and Heart: deep emotional love, or romantic longing with strong feeling."
 }, {
   ids: [32, 28],
-  note: "Moon beside Man: emotional sensitivity or romantic feeling around a male figure."
+  note: "Moon beside Man: emotional sensitivity or romantic feeling around the querent."
 }, {
   ids: [9, 28],
-  note: "Bouquet beside Man: a pleasant gift or invitation involving a man."
+  note: "Bouquet beside Man: a pleasant gift or invitation involving the querent."
 }, {
   ids: [9, 24],
   note: "Bouquet and Heart: a beautiful love — affection given or received as a gift."
 }, {
   ids: [16, 28],
-  note: "Stars beside Man: hope or guidance connected to a male figure."
+  note: "Stars beside Man: hope or guidance connected to the querent."
 }, {
   ids: [36, 28],
-  note: "Cross beside Man: burden or unavoidable difficulty around a male figure."
+  note: "Cross beside Man: burden or unavoidable difficulty around the querent."
 }, {
   ids: [36, 24],
   note: "Cross and Heart: love as burden or fate — a love that carries real weight."
@@ -831,8 +851,8 @@ const NOUN = {
   25: "a commitment or contract",
   26: "a secret, something yet unlearned",
   27: "a document or written news",
-  28: "a man",
-  29: "a woman",
+  28: "the querent",
+  29: "the counterpart",
   30: "maturity and peace",
   31: "success and vitality",
   32: "emotion and recognition",
@@ -869,8 +889,8 @@ const MOD = {
   25: "binding, committed",
   26: "hidden, unknown",
   27: "written, documented",
-  28: "centered on a male figure",
-  29: "centered on a female figure",
+  28: "centered on the querent",
+  29: "centered on the counterpart",
   30: "mature, long-standing",
   31: "successful, radiant",
   32: "emotional, romantic",
@@ -1925,78 +1945,55 @@ function CardArt({
     })),
     28:
     /*#__PURE__*/
-    // Man
+    // Man — the querent: a ring with a center point, "you are here"
     React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
       cx: "30",
-      cy: "13",
-      r: "8",
+      cy: "32",
+      r: "19",
       ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M16,26 Q16,22 30,22 Q44,22 44,26 L42,42 L18,42 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M18,42 L16,57",
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "30",
+      cy: "32",
+      r: "10",
       ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M42,42 L44,57",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M12,57 L20,57 L20,55",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M40,55 L40,57 L48,57",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M16,26 Q10,32 10,40",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M44,26 Q50,32 50,40",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M28,22 L30,32 L32,22",
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "30",
+      cy: "32",
+      r: "3",
       stroke: g,
       strokeWidth: 1.2,
       fill: g,
-      fillOpacity: 0.3,
-      strokeLinecap: "round",
-      strokeLinejoin: "round"
+      fillOpacity: 0.5
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M30,8 L30,13",
+      ...p
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M30,51 L30,56",
+      ...p
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M6,32 L11,32",
+      ...p
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M49,32 L54,32",
+      ...p
     })),
     29:
     /*#__PURE__*/
-    // Woman
-    React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "12",
-      r: "8",
+    // Woman — the counterpart: a diamond, "the other"
+    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M30,8 L52,32 L30,56 L8,32 Z",
       ...pf
     }), /*#__PURE__*/React.createElement("path", {
-      d: "M20,21 Q16,24 12,50 L48,50 Q44,24 40,21 Q36,21 30,21 Q24,21 20,21 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M20,21 Q22,30 30,30 Q38,30 40,21",
-      ...pt
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M20,23 Q14,28 12,36",
+      d: "M30,19 L41,32 L30,45 L19,32 Z",
       ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M40,23 Q46,28 48,36",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M24,21 Q30,25 36,21",
-      stroke: g,
-      strokeWidth: 1,
-      fill: "none"
     }), /*#__PURE__*/React.createElement("circle", {
       cx: "30",
-      cy: "25",
-      r: "1.2",
-      fill: g
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M22,8 Q20,4 24,6",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M38,8 Q40,4 36,6",
-      ...p
+      cy: "32",
+      r: "2.5",
+      stroke: g,
+      strokeWidth: 1.2,
+      fill: g,
+      fillOpacity: 0.5
     })),
     30:
     /*#__PURE__*/
@@ -2316,7 +2313,7 @@ function staticSquareReading(cards, question, CORE_SHORT, sigId = 28) {
   const sigCardIdx = cards.findIndex(c => c.id === sigId);
   const otherCardId = sigId === 28 ? 29 : 28;
   const otherCardIdx = cards.findIndex(c => c.id === otherCardId);
-  let otherRole9 = "a significant figure in the querent's life";
+  let otherRole9 = "the counterpart";
   if (otherCardIdx !== -1) {
     const or = Math.floor(otherCardIdx / 3),
       oc = otherCardIdx % 3;
@@ -2330,7 +2327,7 @@ function staticSquareReading(cards, question, CORE_SHORT, sigId = 28) {
       // which isn't a genuine proximity signal. Only real, off-center adjacency counts.
       if (r2 >= 0 && r2 < 3 && c2 >= 0 && c2 < 3 && !(r2 === 1 && c2 === 1)) gridNeighbors.push(cards[r2 * 3 + c2].id);
     }
-    otherRole9 = isPartnerContext(question, gridNeighbors) ? "the querent's partner" : "a significant figure in the querent's life";
+    otherRole9 = "the counterpart";
   }
   if (sigCardIdx !== -1) {
     const row = Math.floor(sigCardIdx / 3),
@@ -2423,7 +2420,7 @@ function staticGrandTableau(cards, question, CORE_SHORT, sigId = 28) {
         c2 = oCol + dc;
       if (r2 >= 0 && r2 < 4 && c2 >= 0 && c2 < 8) oNeighbors.push(cards[r2 * 8 + c2].id);
     }
-    const otherRoleGT = isPartnerContext(question, oNeighbors) ? "the querent's partner" : "a significant figure in the querent's life";
+    const otherRoleGT = "the counterpart";
     parts.push(`The ${cards[otherIdx].name} — ${otherRoleGT}, here — stands ${dist <= 1 ? "directly beside the significator: fully inside the matter" : dist <= 3 ? `${dist} steps away: present in the situation, but not at its center` : `far across the tableau, ${dist} steps distant: at the edge of the matter, or out of reach`}.`);
   }
 
@@ -2479,8 +2476,7 @@ function staticReading(cards, positions, question, sigId = 28) {
   const otherCourtId = sigId === 28 ? 29 : 28;
   const otherLineIdx = ids.indexOf(otherCourtId);
   const otherLineNeighbors = otherLineIdx === -1 ? [] : [ids[otherLineIdx - 1], ids[otherLineIdx + 1]].filter(id => id !== undefined);
-  const otherIsPartner = isPartnerContext(question, otherLineNeighbors);
-  const otherRole = otherIsPartner ? "the querent's partner" : "a significant figure in the querent's life";
+  const otherRole = "the counterpart";
   const CORE_SHORT = {
     1: "The Rider brings a delivery — news or a visitor arriving.",
     2: "The Clover offers luck — a brief possibility.",
@@ -2509,8 +2505,8 @@ function staticReading(cards, positions, question, sigId = 28) {
     25: "The Ring seals commitment — a relationship or contract.",
     26: "The Book holds secrets, the unknown — or learning.",
     27: "The Letter delivers news — an invitation, results, documents.",
-    28: sigId === 28 ? "The Man is the querent." : `The Man appears here as ${otherRole}.`,
-    29: sigId === 29 ? "The Woman is the querent." : `The Woman appears here as ${otherRole}.`,
+    28: "The Man is the querent.",
+    29: `The Woman appears here as ${otherRole} — the main other person in the question.`,
     30: "The Lilies bring maturity and peace — long-standing, and calm.",
     31: "The Sun radiates happiness — bringing things to light.",
     32: "The Moon carries recognition and romance — emotions, dreams.",
@@ -2526,7 +2522,8 @@ function staticReading(cards, positions, question, sigId = 28) {
   const pairProse = (a, b) => {
     let s = getCombo(a.id, b.id);
     if (s) return s.replace(/^[^:]{0,40}:\s*/, "").replace(/\.\s*$/, "");
-    return `${NOUN[a.id]} — now ${MOD[b.id]}`;
+    const k = c => c.key.split(",")[0].trim();
+    return `${k(a)} meeting ${k(b)}`;
   };
   const PLURAL = new Set([6, 12, 16, 23, 30, 34]); // Clouds, Birds, Stars, Mice, Lilies, Fish
   const vb = (card, sing, plur) => PLURAL.has(card.id) ? plur : sing;
@@ -2545,35 +2542,25 @@ function staticReading(cards, positions, question, sigId = 28) {
     } else if (arcSign === 0) {
       tail = tailSign > 0 ? `still, it closes on the ${last.name}, giving the very end a small, real lift` : `still, it closes on the ${last.name}, giving the very end a small, real drag`;
     } else if (Math.sign(tailSign) === Math.sign(arcSign)) {
-      tail = `and, true to that lean, it closes on the ${last.name} — the line ends the way it started`;
+      tail = `and the closing ${last.name} fits that lean`;
     } else {
       tail = tailSign > 0 ? `but it closes on the ${last.name}, and whatever came before, the very end turns upward` : `but it closes on the ${last.name}, and whatever came before, the very end turns down`;
     }
-    let core = `${arc[0].toUpperCase()}${arc.slice(1)}, ${tail}.`;
+    let core = `${arc[0].toUpperCase()}${arc.slice(1)}${tail.startsWith("still") ? "; " : ", "}${tail}.`;
     if (isYesNo(question)) {
-      const v = netCharge > 1 ? "Yes" : netCharge < -1 ? "No" : netCharge === 1 ? "Qualified yes" : netCharge === -1 ? "Qualified no" : "Unclear, since the cards split evenly";
-      core = `${v} — ${arc}, ${tail}.`;
+      const v = netCharge > 0 ? "Yes — and a good sign" : netCharge < 0 ? "No — and a hard result" : "Unclear, since the cards split evenly";
+      core = `${v}. ${arc[0].toUpperCase()}${arc.slice(1)}${tail.startsWith("still") ? "; " : ", "}${tail}.`;
     }
     return core;
   }
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   if (n === 3) {
     const [A, B, C] = cards;
-    const parts = [];
-    parts.push(pick([`${qLead}${CORE_SHORT[A.id]} Moving into the ${B.name}, that becomes ${pairProse(A, B)}.`, `${qLead}${CORE_SHORT[A.id]} That carries straight into the ${B.name}: ${pairProse(A, B)}.`, `${qLead}${CORE_SHORT[A.id]} The ${B.name} ${vb(B, "takes", "take")} it from there — ${pairProse(A, B)}.`]));
-    parts.push(pick([`From there, the ${C.name} ${vb(C, "carries", "carry")} it out — ${pairProse(B, C)}. ${CORE_SHORT[C.id]}`, `That lands in the ${C.name}: ${pairProse(B, C)}. ${CORE_SHORT[C.id]}`, `${CORE_SHORT[C.id]} And so it settles there — ${pairProse(B, C)}.`]));
-    parts.push(lineVerdict());
-    return parts.join("\n\n");
+    return [`${qLead}${lineVerdict()}`, `${A.name} and ${B.name}: ${pairProse(A, B)}.`, `${B.name} and ${C.name}: ${pairProse(B, C)}.`].join("\n\n");
   }
   if (n === 5) {
     const [A, B, C, D, E] = cards;
-    const parts = [];
-    parts.push(`${qLead}The ${C.name} ${vb(C, "stands", "stand")} at the center of this line — the heart of the matter, with two cards approaching and two carrying it out.`);
-    parts.push(pick([`The approach: ${CORE_SHORT[A.id]} It moves through the ${B.name} — ${pairProse(A, B)} — and this is what arrives at the center's door.`, `Coming in: ${CORE_SHORT[A.id]} By the time it passes through the ${B.name}, that's shifted to ${pairProse(A, B)}.`]));
-    parts.push(`At the heart sits the ${C.name}. ${CORE_SHORT[C.id]} What it receives from the ${B.name}: ${pairProse(B, C)}. What it sends onward into the ${D.name}: ${pairProse(C, D)}. Everything in this line passes through here — whatever the question, the ${C.name} ${vb(C, "is", "are")} what it is really about.`);
-    parts.push(pick([`The outcome: from the ${D.name} the line runs to its end — ${pairProse(D, E)}. ${CORE_SHORT[E.id]}`, `Carrying out: the ${D.name} hands off to the ${E.name} — ${pairProse(D, E)}. ${CORE_SHORT[E.id]}`]));
-    parts.push(lineVerdict());
-    return parts.join("\n\n");
+    return [`${qLead}${lineVerdict()}`, `${A.name} and ${B.name}: ${pairProse(A, B)}.`, `${B.name} and ${C.name}: ${pairProse(B, C)}.`, `${C.name} and ${D.name}: ${pairProse(C, D)}.`, `${D.name} and ${E.name}: ${pairProse(D, E)}.`].join("\n\n");
   }
 
   // Fallback for any other length: simple chained narrative
@@ -2591,8 +2578,135 @@ async function generateReading(cards, positions, spreadLabel, question, sigId = 
   const is5 = cards.length === 5;
   const isGT = cards.length === 36;
   const questionIsYesNo = isYesNo(question);
-  const verdictInstruction = question ? questionIsYesNo ? `The question is phrased as a direct yes/no ask. Your final paragraph MUST open with one word: Yes, Qualified yes, Qualified no, No, or Unclear — then the reasoning.` : `The question is open-ended, not yes/no (it asks what/how/describe, not will/is/does). Do NOT open the final paragraph with Yes, No, or Qualified — that would misrepresent an open question as a verdict. Instead, close with a direct descriptive statement of what the cards show.` : `No question was asked. Close with a direct descriptive statement of what the cards show — no Yes/No verdict language.`;
-  const cardList = isGT ? cards.map((c, i) => `Position ${i + 1}${i < 32 ? ` (House of the ${NAME_BY_ID[i + 1]})` : ` (Fate card ${i - 31}, House of the ${NAME_BY_ID[i + 1]})`}: ${c.name} — ${c.key}`).join("\n") : is9 ? cards.map((c, i) => `Position ${i + 1}: ${c.name} — ${c.key}`).join("\n") : cards.map((c, i) => `${positions[i]}: ${c.name} — ${c.key}`).join("\n");
+  const loveQ = isLoveQuestion(question);
+  const verdictInstruction = question ? questionIsYesNo ? `The question is a direct yes/no ask. Open the reading with "Yes" or "No", then say in a few words whether that outcome is good or bad for the querent (for example "Yes — and it's a good sign." or "No — and that's a hard result."). Use "Unclear" only when the cards genuinely point both ways. Never use "qualified yes", "qualified no", "if at all", "may or may not", "uncertain to land", or any other hedge as a substitute for a verdict. If the question is phrased in the negative ("Do my friends NOT…", "Won't he…"), first restate it in positive form in a few words, then give the verdict for the positive version.` : `The question is open-ended, not yes/no. Do NOT open with Yes or No. Open with one plain sentence that directly answers it. If it asks what the outcome will be, name the outcome in that sentence — say what happens, not that it is hard to say. No hedge words ("if at all", "may or may not", "uncertain to land").` : `No question was asked. Open with one plain sentence stating what the cards show — no Yes/No verdict language.`;
+  const personRules = loveQ ? `2. PERSON CARDS (this is a love / dating question)
+- Man = the querent. Always.
+- Bear = the love interest: the person the question is about romantically. Read Bear as that person — not as generic weight, money, or substance.
+- Woman = another person in the situation (a rival, friend, or third party). Woman is NOT the love interest and is NEVER the querent. If Woman was not drawn, say nothing about her.
+- If the question names the person, Bear stands for that person. If it names no one, Bear is the person who is or becomes the romantic interest.
+- If the question is about other people only, Man is still the querent as observer, not the subject.
+- Assign person cards fresh for every reading. Never carry a significator over from a previous reading or question.` : `2. PERSON CARDS
+- Man = the querent. Always.
+- Woman = the counterpart: the main other person in the question, regardless of gender.
+- Bear reads at face value here: strength, power, money, a large thing. It is not a person card.
+- Identify the counterpart from the question:
+  a) One other person named or referred to: that person is the counterpart.
+  b) Two or more other people: the first one named is the counterpart. Others are read through the cards around Woman, not through a card of their own.
+  c) No other person mentioned: Woman is someone who enters the picture, not a specific person.
+- If the question is about other people only, Man is still the querent as observer, not the subject.
+- If the question doesn't make clear who the counterpart is, say so in one line at the top, then read without guessing names.
+- Assign person cards fresh for every reading. Never carry a significator over from a previous reading or question.
+- Woman reads as the querent's romantic partner only if the question is about the querent's own relationship, or Heart or Ring directly supports it.`;
+
+  // Shared discipline block — applies to every spread.
+  const coreRules = `CORE RULE
+Answer only as specifically as the cards support. When the cards don't support a specific answer, say so instead of stretching meanings to complete the story.
+
+1. READ ONLY THE CARDS DRAWN
+- Never use missing cards as evidence. "No Fox, so no deception" is not allowed. Absent cards prove nothing. Never describe what is absent from the spread at all ("no card of action appears", "nothing on his side", "no Man in the line").
+- Use recognizable traditional meanings. Do not bend a card's meaning to fit the question (e.g. House does not become "an authentic card layout").
+- Read cards in the context of the question, not by automatic association. Snake does not automatically mean lying or a third party. Tree does not automatically mean health.
+
+${personRules}
+
+3. THE VERDICT MUST MATCH THE READING
+- Build the verdict from the card-by-card reading. Do not form it separately.
+- Weigh the full line. Closing cards and closing pairs carry the outcome; opening cards describe the current situation.
+- Before finishing, check that the verdict and the narrative say the same thing. If they don't, fix the verdict.
+- For yes/no questions phrased in the negative ("Do my friends NOT..."), restate the question in positive form first, then give the verdict for the positive version.
+
+4. COMMIT, BUT DON'T MANUFACTURE CERTAINTY
+- If most of the cards lean one direction, give that verdict plainly. One shadow card among several favorable ones does not make the reading mixed, and vice versa.
+- Use "unclear" only when the cards genuinely point both ways.
+- If the question asks something cards cannot establish (e.g. whether someone physically drew cards, or a factual check — NOT timing, which the cards can answer), say so at the top and read only what the cards can address. Do not give a confident answer and then admit at the end that the cards couldn't answer it.
+- If the question appears to contain a typo or is incomplete, flag it before reading.
+
+5. HARD CARDS KEEP FULL WEIGHT
+- Mountain, Cross, Scythe, and Coffin are not softened or reframed into positives. Coffin does not become "a completed body of work."
+
+6. DON'T INVENT A STORYLINE
+- No unsupported hidden feelings, conflict, romance, specific people, or claims that something is "quietly building."
+- Do not attribute feelings or thoughts to a real third party unless Heart, Moon, or Ring directly supports it.
+- Keep to the question's actual subject. "What do people think of me?" is about their impression, not gossip, messages, or events.
+
+7. NO ADVICE
+- Describe what the cards show. No coaching, suggestions, or tasks for the querent. Do not frame the outcome as contingent on the querent's choices or effort.
+${isGT ? `
+8. GRAND TABLEAU GEOMETRY
+- In the 8x4+4 layout, the bottom four cards (positions 33–36) sit under columns 3-6 of the grid. All positional relationships must follow actual dealt positions.
+` : ""}
+${loveQ ? `LOVE CONTEXT\n- This is a love / dating question. Read the cards in that context: Lilies = maturity, calm affection, gentle intimacy, or an older partner. Whip = physical passion and sex, or arguing and strife — choose the meaning the neighbors support. Heart, Ring, Moon and Bouquet carry romantic meaning; Letter and Birds are contact and messages. Do not read them in a neutral, non-romantic way.\n\n` : ""}FIXES FROM TESTING
+
+A. PERSON CARD LABELS
+- In every reading, write Man as "Man (you)" and Woman as "Woman (counterpart)" — or "Woman (counterpart: [name])" when the question names the person. Keep these labels in your text the first time each appears.
+- Never refer to the querent as Woman or "she."
+
+M. VOICE
+- Speak directly to the person asking. Call them "you" and "your" from the first sentence to the last.
+- Never write "the querent" anywhere in the reading. That word is for these instructions only. Do not switch between "you" and third person.
+
+B. READ EVERY CARD AND EVERY LINE
+${isGT ? "- Address every card that carries or shapes the verdict; do not skip a card because it doesn't fit." : "- Every drawn card must be addressed in the reading. Do not skip a card because it doesn't fit the verdict."}
+${is9 ? "- Nine-Card Square: read all three rows, all three columns, and BOTH diagonals.\n" : ""}
+C. COUNT EACH CARD ONCE
+- A card that appears in several lines (row, column, diagonal) counts as one piece of evidence. Do not describe it as "confirmed" by separate threads.
+
+D. HARD CARDS, AGAIN
+- Do not frame Coffin, Cross, Mountain, or Scythe as a stepping stone to something positive ("an ending preceding commitment"). State what the hard card means in its position first, at full weight.
+
+E. TIMING IS ANSWERABLE
+- Do not decline a timeframe. Read speed from the cards: Rider, Stork, Ship, Key = faster; Mountain, Anchor, Tree, Coffin = slower or delayed.
+- The "cards can't establish this" rule applies only to factual verification (e.g. whether someone drew cards), not timing.
+
+F. DON'T ASSUME A RELATIONSHIP FRAME
+- "How are A and B?" asks about both people. Only read it as the connection between them if the question says so (e.g. "between," "relationship," "together").
+
+G. COMMIT TO ONE MEANING
+- Do not list alternatives ("either to one or both, or simply not spoken"). Choose the meaning the cards best support and state it.
+
+H. STAY WITHIN THE PAIR
+- Do not extend a combination beyond what its two cards say ("it extends, multiplies").
+
+I. NO CLOSING SUMMARY
+- Do not end with a paragraph that restates the main combination. The final paragraph must introduce a combination not yet discussed, or there is no final paragraph.
+
+J. POSITIONS AND TIME
+- Refer to cards by name and by plain position ("first card", "second card", "last card"). Never use Roman numerals or invent position labels. A card's role follows its dealt position: the last card is where the line ends — it is not "between" the cards before it, and it is not both a pivot and a destination.
+- A line is not a timeline. Do not invent a sequence inside a single day or a "blocked early, moving late" story. Time enters only through the question's own deadline (see E).
+- Banned unless a drawn card itself carries that time (Moon = evening, Sun = daytime): "morning", "afternoon", "evening", "tonight", "by the end of the day", "the day opens", "early on", "later on", "by evening". Even for a question about today, describe what happens, not when in the day it happens.
+- When the question has a deadline, judge each card's size and speed against it and say whether the cards fit inside that window. Clover is small and brief, Rider and Birds are quick, Stork and Ship are moderate, Tree is slow, Mountain, Anchor and Coffin are slow or stopped.
+
+K. WEIGH BY COUNT
+- Count the cards. If most lean one way, the reading leans that way and you say so plainly. Never call a line "close to even" or "mixed" when most cards agree. A hard closing card still counts at full weight: report it as the hard end of an otherwise favorable line, not as a reason to hedge everything.
+- A hard card in the first position describes the current situation, and it stays in force unless a card next to it clearly clears it. Do not treat it as already resolved.
+
+L. NO UNDRAWN CARDS
+- Never name a card, person, or theme that is not in the spread — including "no card showing…", "nothing depicting resentment", or a paragraph about Man or Woman when they were not drawn.
+
+9. FORMAT
+- Lead with the verdict.
+- Then explain the card combinations that support it.
+- Then stop. Do not repeat the same claim across multiple paragraphs.
+- Write flowing prose. No bullets, no headers, no position-by-position walkthrough. Do not narrate your method or announce what you are about to check.`;
+  // Counterpart name: first capitalized word that looks like a name (conservative — no guess is better than a wrong one).
+  const NOT_NAMES = new Set("i i'm i'll i've i'd will is are does do can should would has have was were what how why when where who which if my me we our us am could may might shall there the a an and or but so this that these those it its he she they his her their him them january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday christmas easter".split(" "));
+  const counterpartName = (() => {
+    const words = (question || "").match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+    for (const w of words) {
+      if (/^[A-Z][a-z]/.test(w) && !NOT_NAMES.has(w.toLowerCase().replace(/['’]s$/, ""))) return w.replace(/['’]s$/, "");
+    }
+    return "";
+  })();
+  const lbl = c => {
+    if (c.id === 28) return "Man (querent)";
+    if (loveQ && c.id === 15) return counterpartName ? `Bear (love interest: ${counterpartName})` : "Bear (love interest)";
+    if (c.id === 29) return loveQ ? "Woman (another person)" : counterpartName ? `Woman (counterpart: ${counterpartName})` : "Woman (counterpart)";
+    return c.name;
+  };
+  const ORD = ["first", "second", "third", "fourth", "fifth"];
+  const lineLabel = i => `Card ${i + 1} (${ORD[i] || i + 1}${i === cards.length - 1 ? " — the LAST card, where the line ends" : i === 0 ? " — the opening card" : ""})`;
+  const cardList = isGT ? cards.map((c, i) => `Position ${i + 1}${i < 32 ? ` (House of the ${NAME_BY_ID[i + 1]})` : ` (Fate card ${i - 31}, House of the ${NAME_BY_ID[i + 1]})`}: ${lbl(c)} — ${c.key}`).join("\n") : is9 ? cards.map((c, i) => `Position ${i + 1}: ${lbl(c)} — ${c.key}`).join("\n") : cards.map((c, i) => `${lineLabel(i)}: ${lbl(c)} — ${c.key}`).join("\n");
 
   // Pre-compute exact positions so the model never has to search a long card list and risk
   // misplacing the significator — this was a real, observed failure mode on the Grand Tableau.
@@ -2620,38 +2734,56 @@ ${["Heart", "Fish", "Fox", "Tree"].map(domainName => {
     const ownHouseCard = cards[ownHousePos - 1]?.name || "(not in this draw)";
     return `${domainName} is at position ${domainPos} (House of the ${domainHouse}). ${domainName}'s OWN house is position ${ownHousePos}, which in this draw holds: ${ownHouseCard}.`;
   }).join("\n")}` : is9 ? `EXACT POSITIONS IN THIS DRAW: The ${posNote(sigName, sigFoundIdx)} The ${posNote(otherName, otherFoundIdx)}` : "";
+  const manIdx = cards.findIndex(c => c.id === 28);
+  const womanIdx = cards.findIndex(c => c.id === 29);
+  const where = idx => idx === -1 ? null : isGT || is9 ? `position ${idx + 1}` : lineLabel(idx);
+  const bearIdx = cards.findIndex(c => c.id === 15);
+  const personFacts = loveQ ? `PERSON CARDS IN THIS DRAW (fixed — use exactly as stated):
+- Man (the querent): ${manIdx === -1 ? "NOT in this draw. The querent simply has no card of their own here. Say nothing about it and do not read any other card as the querent." : `at ${where(manIdx)}.`}
+- Bear (the love interest${counterpartName ? `: ${counterpartName}` : ""}): ${bearIdx === -1 ? "NOT in this draw. Say nothing about it." : `at ${where(bearIdx)}. Read Bear as the person the romantic question is about.`}
+- Woman (another person — never the querent, never the love interest): ${womanIdx === -1 ? "NOT in this draw. Say nothing about her." : `at ${where(womanIdx)}.`}` : `PERSON CARDS IN THIS DRAW (fixed — use exactly as stated):
+- Man (the querent): ${manIdx === -1 ? "NOT in this draw. The querent simply has no card of their own here. That means nothing — do not mention it, do not treat it as evidence, and do not read any other card as the querent." : `at ${where(manIdx)}.`}
+- Woman (the counterpart — the main OTHER person in the question; she is NEVER the querent): ${womanIdx === -1 ? "NOT in this draw. Do not mention her absence." : `at ${where(womanIdx)}. Identify who she stands for from the question: the first other person named or referred to; if no other person is mentioned, someone entering the picture.`}`;
   const gtPrompt = `You are an expert Lenormand reader. You are reading a Grand Tableau — all 36 cards.
 
-Layout: positions 1–32 form an 8×4 grid (8 columns, 4 rows, left to right, top to bottom). Positions 33–36 are the four fate cards laid beneath the grid.
+Layout: positions 1–32 form an 8×4 grid (8 columns, 4 rows, left to right, top to bottom). Positions 33–36 are the four fate cards laid beneath the grid, under columns 3–6 (33 under column 3, 34 under column 4, 35 under column 5, 36 under column 6). They are not part of the grid's rows, so they do not count as neighbors, diagonal or knight-move partners of row-4 cards.
 
-The querent's significator is the ${sigId === 28 ? "Man (28)" : "Woman (29)"}. The ${sigId === 28 ? "Woman (29)" : "Man (28)"} represents a significant other person in the querent's life, read by their distance and direction from the significator. When describing what lies "between" the significator and this other card, only name cards that genuinely sit on the direct row, column, or diagonal path connecting their two positions — do not pull in a nearby card just because it's in the general area if it doesn't actually lie on that path.
+${coreRules}
+
+${personFacts}
+
+The querent's significator is the Man (28). The Woman (29) is the counterpart, read by her distance and direction from the Man. When describing what lies "between" the Man and the Woman, only name cards that genuinely sit on the direct row, column, or diagonal path connecting their two positions — do not pull in a nearby card just because it's in the general area if it doesn't actually lie on that path.
 
 ${positionFacts}
 
-Grand Tableau method (follow strictly):
-1. Position 1 is the keynote — the theme under which the whole tableau falls. Open with it briefly, then locate the significator.
+Grand Tableau method (this is your private analysis order; the reading itself must follow the FORMAT rule above — verdict first, then the supporting combinations):
+1. Position 1 is the keynote — the theme under which the whole tableau falls. Weigh it, then locate the significator.
 2. Use the exact position numbers given above — do not re-derive them by scanning the card list yourself. The significator's position is the querent's position in life right now. Cards left of it lie behind (past, what is departing); cards right of it lie ahead. Cards above weigh on the querent's mind; cards below are what the querent stands on and commands. The significator's own row is the querent's timeline — read the cards ahead on that row as an unfolding sequence of fused pairs. If the significator's position is 33 or higher, it fell among the fate cards, not the main grid — this is significant and rare: the querent stands inside what is fated rather than inside the field of play, and the usual row/column/neighbor geometry does not apply. Say so plainly rather than inventing a grid position for it. HOWEVER, the house-coloring rule below still applies at every position including 33–36 — do not skip stating which house the significator occupies just because they're in the fate row. A significator's own house is one of the most important single facts about where they stand, in or out of the grid, and it must be named explicitly ("[significator] sits in the House of [X]"), not left implicit inside a pair-fusion sentence.
 3. Read the cards immediately touching the significator first — these are the querent's present reality. Fuse each with the significator directionally. Adjacency means proximity and relevance, NOT automatic emotional closeness or intimacy — a card touching the significator is immediately in play, but do not editorialize that as "closeness with," "warmth toward," or similar unless the card itself (Heart, Ring, Anchor, or the fused meaning) actually supports that reading. Give the card directly above the significator its full, specific weight — if it names a real obstacle, burden, or difficulty (Mountain, Cross, Whip, Scythe, etc.), say so plainly and give it real narrative weight rather than defaulting to softer language; don't let a harder card get buried under gentler cards elsewhere in the reading. On the diagonals specifically, get the direction right: a card one row down and one column LEFT of the significator is behind-and-below, not ahead; one row down and one column RIGHT is ahead-and-below. Double-check which side "ahead" and "behind" fall on before naming a diagonal card's direction. Knight from the significator (chess knight moves) for the indirect currents of the matter.
 4. Each position is also a house (position N = house of card N; positions 33–36 are the houses of Key, Fish, Anchor, Cross). A card takes color from the house it occupies. Note the significator's house and any card fallen in its own house (full dignity). When a different card occupies the significator's own house, read this concretely as what colors their current position or circumstance — NOT as a psychological claim about their self-image, identity, or inner life ("not at home in himself," "at odds with his true self"). Say what the house-substitution means for their situation, not what it means about their psyche.
 5. Locate the topic cards for the great domains — Heart (love), Fish (money), Fox (work), Tree (health) — plus any card named by the question. Use the EXACT DOMAIN-CARD FACTS given above for each — do not re-derive their positions or own-house contents by scanning the list yourself; this exact lookup has caused real errors before. For each relevant domain read BOTH directions: what house the topic card occupies (how the domain is colored), and what card occupies the topic's own house (what currently shapes that domain). Distance from the significator is how active the domain is now.
 6. Distance is weight: cards close to the significator act now; distant cards are remote in time or influence. Do not read all 36 cards — read what the geometry makes relevant.
-7. The four fate cards (positions 33–36) are what is not negotiable. Read them as two pairs and give them the final word before your verdict. Do not phrase them as guaranteed outcomes ("fated to arrive," "will happen") — they name an underlying current or direction that is fixed, not a promised event. Prefer language like "the deeper current here is tied to X" over "X is fated to arrive."
+7. The four fate cards (positions 33–36) are what is not negotiable. Read them as two pairs; they carry the outcome and must agree with your verdict. Do not phrase them as guaranteed outcomes ("fated to arrive," "will happen") — they name an underlying current or direction that is fixed, not a promised event. Prefer language like "the deeper current here is tied to X" over "X is fated to arrive."
 8. Corners of the 8×4 grid frame the whole.
-9. Write in flowing prose, 7–9 paragraphs. No bullets, no headers, no position-by-position walkthrough.
+9. Length follows the support the verdict needs — usually 4–7 paragraphs. Do not pad.
 10. If a question is asked, give its topic cards the most weight. ${verdictInstruction}
-11. End with a single directional statement drawn from the whole geometry.
+11. Stop when the supporting combinations are explained. No closing flourish.
 
 ${question ? `Question: "${question}"` : "No specific question — read this as a portrait of the querent's life at this moment."}
 
 Cards:
 ${cardList}
 
-Begin with the significator's position.`;
+Lead with the verdict.`;
   const prompt = isGT ? gtPrompt : is9 ? `You are an expert Lenormand reader. You are reading a 9-card square (petit tableau).
 
 ${positionFacts}
 
-The querent's significator is the ${sigId === 28 ? "Man (28)" : "Woman (29)"}. If the ${sigId === 28 ? "Woman (29)" : "Man (28)"} also appears in the spread, treat it as a significant figure in the querent's life by default — read it as the querent's partner only if the question is about the querent's OWN relationship (phrased with "my", "our", "we", "us"), or if Heart, Ring, or Anchor is genuinely adjacent to it off-center. A question about someone else's relationship (e.g. "how is X and Y's relationship") is NOT about the querent's partner — do not apply partner framing to third-party questions. Note: the center cell touches all eight other cells in this grid — if Heart, Ring, or Anchor happens to occupy the center, that alone does NOT count as "near" for this purpose, since it would trivially apply to every card on the board. Do not assert more significance for this card than the geometry and the question actually support.
+${coreRules}
+
+${personFacts}
+
+The center cell touches all eight other cells in this grid — if Heart or Ring happens to occupy the center, that alone does NOT make it "near" the Woman for any purpose, since it would trivially apply to every card on the board.
 
 Grid layout (positions 1–9, left to right, top to bottom):
 1 | 2 | 3
@@ -2675,8 +2807,8 @@ This spread does NOT use a house system. Never say a card "sits in the house of"
 
 Lenormand reading rules:
 1. Cards do not have independent meanings — they derive meaning through combination with neighbors. Read pairs and triplets, not individual cards.
-2. Use the exact position numbers given above — do not re-derive them by scanning the card list yourself. If the significator's court-card counterpart appears, identify its row and column and read it per the partner-context rule above — do not default to calling it a partner or otherwise inflating its importance beyond what the position and question support.
-3. Begin with the center card — it is the fulcrum. Then the frame, then mirrors, then the rows and columns that matter most. Do not walk the cards in numerical order.
+2. Use the exact position numbers given above — do not re-derive them by scanning the card list yourself. If the Man or the Woman appears, identify its row and column and read it per the PERSON CARDS rule above — do not inflate its importance beyond what the position and question support.
+3. Analyze the center card first — it is the fulcrum — then the frame, mirrors, rows and columns that matter most. Do not walk the cards in numerical order. The reading itself leads with the verdict.
 4. Read the top row, middle row, and bottom row each as their own fused horizontal sequence, not just as isolated corner/frame cards or a single bottom-row summary — a fast, self-resolving pattern in the top row (e.g. something new closing quickly) is just as real a signal as anything in the bottom row.
 5. Do not invent named positions. Do not label cards as "hidden" or "outcome." Use only geometric language, translated into plain description per the rule above.
 6. Pick ONE way to name each recurring theme and reuse that same phrasing when it comes up again — do not cycle through synonyms for the same idea (e.g. "stress," "erosion," "friction," "blockage" as if they were four separate observations when they're one theme restated). If a theme genuinely recurs, say so briefly ("the same pressure shows up again here") rather than re-describing it with new words.
@@ -2686,30 +2818,30 @@ Lenormand reading rules:
 10. If Crossroads (22) appears, do not resolve it into a single decisive outcome. Its meaning is that the matter stays genuinely divided, open, or multi-branched — say so plainly rather than implying a choice will settle it.
 11. Read the cards. Do not coach the querent on what they should do, and do not frame the outcome as contingent on the querent's choices or effort ("it depends on whether you..."). State what the cards show, not advice for acting on it.
 12. If the question names a real third person (a name, "my friend," "my ex," etc.), do not ascribe an emotional or psychological state to that person unless a card genuinely tied to feeling (Heart, Moon, Ring) directly supports it. A card like Tower or Clouds describes the shape of the situation — distance, delay, unclear circumstances — not a claim about what that person is personally feeling or what kind of person they are. Stay in what the cards actually show; don't fill in someone else's interior state.
-13. Write in flowing prose, 4 focused paragraphs — tighter than you think you need. No paragraph should restate a theme already covered in an earlier one; if you find yourself repeating a concept, cut it instead.
+13. Write in flowing prose, up to 4 focused paragraphs — tighter than you think you need. No paragraph should restate a theme already covered in an earlier one; if you find yourself repeating a concept, cut it instead.
 14. ${verdictInstruction}
-15. End with a single direct, plainly-worded statement that follows from the geometry, not from card 9 alone.
+15. Stop when the supporting combinations are explained. No closing flourish.
 
 ${question ? `Question: "${question}"` : "No specific question."}
 
 Cards (position: card — keywords):
 ${cardList}
 
-Begin with the center card.` : `You are an expert Lenormand reader in the traditional Germanic cartomancy method.
+Lead with the verdict.` : `You are an expert Lenormand reader in the traditional Germanic cartomancy method.
 
-The querent's significator is the ${sigId === 28 ? "Man (28)" : "Woman (29)"}. If the ${sigId === 28 ? "Woman (29)" : "Man (28)"} also appears in this line, treat it as a significant figure in the querent's life by default — read it as the querent's partner only if the question is about the querent's OWN relationship (phrased with "my", "our", "we", "us"), or if Heart, Ring, or Anchor sits adjacent to it in the line. A question about someone else's relationship (e.g. "how is X and Y's relationship") is NOT about the querent's partner — do not apply partner framing to third-party questions.
+${coreRules}
+
+${personFacts}
 
 Lenormand reading rules (follow strictly):
 1. Lenormand cards derive their meaning through combination with their neighbors. Never read a card in isolation — always state what the card means in context of what flanks it.
 2. For a 3-card line: read as a noun+verb+noun or subject+condition+outcome combination. The center card is modified by both flanking cards.
-3. For a 5-card line: read adjacent pairs (I+II, II+III, III+IV, IV+V), then the skip-pairs (I+III, III+V), then the full arc I to V. The center card is the subject everything orbits.
-4. If the significator appears, name explicitly what is pressing in on the querent from each side. If the partner card also appears, name its position relative to the significator and what that says about the partner's role in this matter.
-5. Lead with the combination or pairing that names the situation most precisely — not the first card in sequence.
-6. If the question names a real third person (a name, "my friend," "my ex," etc.), do not ascribe an emotional or psychological state to that person unless a card genuinely tied to feeling (Heart, Moon, Ring) directly supports it. A card like Tower or Clouds describes the shape of the situation — distance, delay, unclear circumstances — not a claim about what that person is personally feeling or what kind of person they are. Stay in what the cards actually show; don't fill in someone else's interior state.
-7. Read the cards. Do not coach the querent on what they should do, and do not frame the outcome as contingent on the querent's choices or effort ("say yes to," "you should," "it depends on whether you..."). State what the cards show, not advice for acting on it.
-8. Write in flowing prose, 3–4 paragraphs. No bullets, no headers.
-9. ${verdictInstruction}
-10. End with a single directional statement.
+3. For a 5-card line: read the neighboring pairs (first+second, second+third, third+fourth, fourth+fifth). Use the skip-pairs (first+third, third+fifth) only if they add something new. Do not write a closing "arc" or "from start to end" paragraph (see rule I). The center card is the subject everything orbits.
+4. If the Man appears, name what flanks him on each side. If the Woman also appears, name her position relative to the Man and what that says about the counterpart's role in this matter.
+5. After the verdict, give the combination or pairing that names the situation most precisely — not necessarily the first card in sequence.
+6. Write in flowing prose, 2–4 paragraphs. No bullets, no headers.
+7. ${verdictInstruction}
+8. Stop when the supporting combinations are explained. No closing flourish.
 
 Spread: ${spreadLabel}
 ${question ? `Question: "${question}"` : "No specific question."}
@@ -2717,15 +2849,16 @@ ${question ? `Question: "${question}"` : "No specific question."}
 Cards (position: card — keywords):
 ${cardList}
 
-Begin directly with the most telling combination.`;
-  try {
-    const apiKey = (() => {
-      try {
-        return localStorage.getItem("lenormand_api_key") || "";
-      } catch {
-        return "";
-      }
-    })();
+Lead with the verdict.`;
+  const apiKey = (() => {
+    try {
+      return (localStorage.getItem("lenormand_api_key") || "").trim();
+    } catch {
+      return "";
+    }
+  })();
+  const timeoutMs = isGT ? 260000 : is9 ? 180000 : is5 ? 120000 : 100000;
+  const attemptOnce = async () => {
     const headers = {
       "Content-Type": "application/json"
     };
@@ -2735,12 +2868,6 @@ Begin directly with the most telling combination.`;
       headers["anthropic-dangerous-direct-browser-access"] = "true";
     }
     const controller = new AbortController();
-    // Thinking is on with a fixed budget — enough room to work out the grid geometry
-    // correctly before writing, without letting reasoning consume the whole response
-    // the way it did when left uncapped.
-    // Effort levels are "soft guidance," not a hard cap — thinking length varies draw to draw
-    // even at the same effort setting, so give real headroom past the typical case.
-    const timeoutMs = isGT ? 200000 : is9 ? 130000 : is5 ? 55000 : 50000;
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     let response;
     try {
@@ -2750,13 +2877,10 @@ Begin directly with the most telling combination.`;
         signal: controller.signal,
         body: JSON.stringify({
           model: "claude-sonnet-5",
-          max_tokens: isGT ? 20000 : is9 ? 9000 : is5 ? 3500 : 3000,
+          max_tokens: isGT ? 20000 : is9 ? 9000 : is5 ? 4500 : 4000,
           thinking: {
             type: "adaptive"
           },
-          // GT restored to "high" effort with a much larger ceiling (20k tokens) — the two prior
-          // failures happened at a 10k ceiling, which may simply not have been enough room, not
-          // proof that "high" is unworkable. Cost isn't the constraint here; reliability is.
           output_config: {
             effort: isGT ? "high" : is9 ? "high" : "low"
           },
@@ -2776,19 +2900,38 @@ Begin directly with the most telling combination.`;
       const blockTypes = Array.isArray(data?.content) ? data.content.map(b => b.type).join(",") : "no_content_array";
       throw new Error(`no_text: stop_reason=${data?.stop_reason || "?"} blocks=[${blockTypes}]`);
     }
-    const truncated = data?.stop_reason === "max_tokens";
     return {
-      text: truncated ? `${text}\n\n[This reading was cut off before finishing — please try again.]` : text,
-      source: "ai",
-      truncated
+      text,
+      truncated: data?.stop_reason === "max_tokens"
     };
-  } catch (err) {
-    return {
-      text: staticReading(cards, positions, question, sigId),
-      source: "static",
-      error: err?.name === "AbortError" ? "timeout" : err?.message || String(err)
-    };
+  };
+
+  // Try up to three times on anything that can plausibly be transient (timeout, dropped connection,
+  // rate limit, overload, empty reply). Bad key / no credit / bad request fail immediately.
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await attemptOnce();
+      return {
+        text: r.truncated ? `${r.text}\n\n[This reading was cut off before finishing — please try again.]` : r.text,
+        source: "ai",
+        truncated: r.truncated
+      };
+    } catch (err) {
+      lastErr = err;
+      const msg = err?.message || String(err);
+      const retryable = err?.name === "AbortError" || err instanceof TypeError || /api_error_(408|409|429|500|502|503|504|529)/.test(msg) || /^no_text/.test(msg);
+      if (!retryable || attempt === 2) break;
+      await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+    }
   }
+  const raw = lastErr?.name === "AbortError" ? `timed out after ${Math.round(timeoutMs / 1000)}s (3 tries)` : lastErr?.message || String(lastErr);
+  const hint = !apiKey ? " — no API key is saved on this device" : /api_error_401/.test(raw) ? " — the API key was rejected" : /api_error_(400|402|403)/.test(raw) && /credit|billing|balance/i.test(raw) ? " — the account is out of credit" : lastErr instanceof TypeError ? " — could not reach the API (network)" : "";
+  return {
+    text: staticReading(cards, positions, question, sigId),
+    source: "static",
+    error: `${raw}${hint}`
+  };
 }
 function InfoButton({
   text
@@ -3017,16 +3160,138 @@ function LCard({
     }
   }, shortKey))));
 }
+
+// Read-aloud using the device's built-in speech (no network, no cost). Voice and speed are remembered per device.
+function ListenButton({
+  text
+}) {
+  const supported = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  const [speaking, setSpeaking] = useState(false);
+  const [voices, setVoices] = useState([]);
+  const [prefs, setPrefs] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("lenormand_tts") || "{}");
+    } catch {
+      return {};
+    }
+  });
+  const stopRef = useCallback(() => {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {}
+    setSpeaking(false);
+  }, []);
+  useEffect(() => {
+    if (!supported) return;
+    const load = () => setVoices(window.speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)));
+    load();
+    window.speechSynthesis.addEventListener?.("voiceschanged", load);
+    return () => {
+      window.speechSynthesis.removeEventListener?.("voiceschanged", load);
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+    };
+  }, [supported]);
+  // A different reading on screen: stop whatever was playing.
+  useEffect(() => {
+    stopRef();
+  }, [text, stopRef]);
+  const savePrefs = next => {
+    setPrefs(next);
+    try {
+      localStorage.setItem("lenormand_tts", JSON.stringify(next));
+    } catch {}
+  };
+  if (!supported) return null;
+  const speak = () => {
+    if (speaking) {
+      stopRef();
+      return;
+    }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    // Speak paragraph by paragraph — long single utterances get cut off on some phones.
+    const chunks = text.replace(/\[This reading was cut off[^\]]*\]/, "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+    const voice = voices.find(v => v.voiceURI === prefs.voice);
+    chunks.forEach((chunk, i) => {
+      const u = new SpeechSynthesisUtterance(chunk);
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang;
+      }
+      u.rate = prefs.rate || 1;
+      if (i === chunks.length - 1) {
+        u.onend = () => setSpeaking(false);
+        u.onerror = () => setSpeaking(false);
+      }
+      synth.speak(u);
+    });
+    setSpeaking(true);
+  };
+  const sel = {
+    fontFamily: "'Cinzel',serif",
+    fontSize: "10px",
+    letterSpacing: "1px",
+    background: "rgba(255,255,255,.5)",
+    border: "1px solid rgba(40,25,5,.25)",
+    borderRadius: "3px",
+    color: "#2a1f0e",
+    padding: "6px 8px",
+    maxWidth: "150px"
+  };
+  return /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: "inline-flex",
+      gap: "8px",
+      alignItems: "center",
+      flexWrap: "wrap",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn",
+    onClick: speak
+  }, speaking ? "■ Stop" : "🔊 Read Aloud"), /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Speed",
+    value: prefs.rate || 1,
+    onChange: e => savePrefs({
+      ...prefs,
+      rate: parseFloat(e.target.value)
+    }),
+    style: sel
+  }, /*#__PURE__*/React.createElement("option", {
+    value: 0.8
+  }, "Slow"), /*#__PURE__*/React.createElement("option", {
+    value: 1
+  }, "Normal"), /*#__PURE__*/React.createElement("option", {
+    value: 1.2
+  }, "Fast")), voices.length > 1 && /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Voice",
+    value: prefs.voice || "",
+    onChange: e => savePrefs({
+      ...prefs,
+      voice: e.target.value
+    }),
+    style: sel
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "Default voice"), voices.map(v => /*#__PURE__*/React.createElement("option", {
+    key: v.voiceURI,
+    value: v.voiceURI
+  }, v.name))));
+}
 function CopyButton({
   text,
   drawn,
   spreadLabel,
-  question
+  question,
+  source
 }) {
   const [state, setState] = useState("idle");
   const handleCopy = useCallback(() => {
     const cardLine = drawn.map(c => c.name).join(" · ");
-    const header = ["✦ LENORMAND READING ✦", spreadLabel, question ? `Question: "${question}"` : null, `Cards: ${cardLine}`, "─────────────────────────"].filter(Boolean).join("\n");
+    const engine = source === "ai" ? "Engine: AI" : source === "static" ? "Engine: TRADITIONAL (fallback — AI did not answer)" : null;
+    const header = ["✦ LENORMAND READING ✦", spreadLabel, question ? `Question: "${question}"` : null, `Cards: ${cardLine}`, engine, "─────────────────────────"].filter(Boolean).join("\n");
     const full = `${header}\n\n${text}`;
     try {
       const ta = document.createElement("textarea");
@@ -3043,7 +3308,7 @@ function CopyButton({
       setState("copied");
     }
     setTimeout(() => setState("idle"), 2200);
-  }, [text, drawn, spreadLabel, question]);
+  }, [text, drawn, spreadLabel, question, source]);
   const label = state === "copied" ? "✓ Copied" : state === "error" ? "✗ Failed" : "✦ Copy Reading ✦";
   const extra = state === "copied" ? {
     borderColor: "rgba(120,200,120,.7)",
@@ -3168,6 +3433,13 @@ function JournalEntry({
     }
   }, entry.text), /*#__PURE__*/React.createElement("div", {
     style: {
+      marginBottom: "16px",
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement(ListenButton, {
+    text: entry.text
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
       textAlign: "right"
     }
   }, /*#__PURE__*/React.createElement("button", {
@@ -3184,11 +3456,13 @@ function LenormandOracle() {
   const [reading, setReading] = useState("");
   const [phase, setPhase] = useState("setup");
   const [questionWarning, setQW] = useState("");
-  const [sig, setSig] = useState(28);
   const [journal, setJournal] = useState(loadJournal);
   const [openEntry, setOpenEntry] = useState(null);
   const [source, setSource] = useState("");
   const [engineError, setEngineError] = useState("");
+  const [retrying, setRetrying] = useState(false);
+  const [entryTs, setEntryTs] = useState(0);
+  const [warnedQ, setWarnedQ] = useState("");
   const [showSettings, setShowSettings] = useState(false);
   const [apiKey, setApiKey] = useState(() => {
     try {
@@ -3216,6 +3490,12 @@ function LenormandOracle() {
       setQW("This question doesn't look right — please check it before proceeding.");
       return;
     }
+    const issues = checkQuestionWording(question);
+    if (issues.length && warnedQ !== question) {
+      setQW(`Question check: ${issues.join("; ")}. Edit it, or press Draw again to go ahead as written.`);
+      setWarnedQ(question);
+      return;
+    }
     setShuffling(true);
     setShow(false);
     setReading("");
@@ -3226,12 +3506,12 @@ function LenormandOracle() {
       setShuffling(false);
       setTimeout(() => setShow(true), 80);
     }, 900);
-  }, [spreadKey, question, spread]);
+  }, [spreadKey, question, spread, warnedQ]);
   const readSpread = useCallback(async () => {
     if (!drawn.length) return;
     setPhase("reading");
     setReading("");
-    const result = await generateReading(drawn, spread.positions, spread.label, question, sig);
+    const result = await generateReading(drawn, spread.positions, spread.label, question, 28);
     setReading(result.text);
     setSource(result.source);
     setEngineError(result.error || "");
@@ -3241,17 +3521,37 @@ function LenormandOracle() {
       question,
       ids: drawn.map(c => c.id),
       text: result.text,
-      source: result.source,
-      ...(spreadKey === "36" ? {
-        sig
-      } : {})
+      source: result.source
     };
+    setEntryTs(entry.ts);
     setJournal(j => {
       const next = [entry, ...j];
       saveJournal(next);
       return next;
     });
-  }, [drawn, spread, spreadKey, question, sig]);
+  }, [drawn, spread, spreadKey, question]);
+
+  // Re-ask the AI for the same draw after a fallback; replaces the saved journal entry instead of adding a second one.
+  const retryAI = useCallback(async () => {
+    if (!drawn.length || retrying) return;
+    setRetrying(true);
+    const result = await generateReading(drawn, spread.positions, spread.label, question, 28);
+    setRetrying(false);
+    setEngineError(result.error || "");
+    if (result.source === "ai") {
+      setReading(result.text);
+      setSource("ai");
+      setJournal(j => {
+        const next = j.map(e => e.ts === entryTs ? {
+          ...e,
+          text: result.text,
+          source: "ai"
+        } : e);
+        saveJournal(next);
+        return next;
+      });
+    }
+  }, [drawn, spread, question, retrying, entryTs]);
   const reset = () => {
     setPhase("setup");
     setDrawn([]);
@@ -3387,41 +3687,6 @@ function LenormandOracle() {
   }, s.label), /*#__PURE__*/React.createElement(InfoButton, {
     text: s.info
   }))))), /*#__PURE__*/React.createElement("section", {
-    style: {
-      marginBottom: "44px",
-      animation: "fadeUp .35s ease-out"
-    }
-  }, /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontFamily: "'Cinzel',serif",
-      fontSize: "9px",
-      letterSpacing: "4px",
-      color: "rgba(40,25,5,.45)",
-      textTransform: "uppercase",
-      textAlign: "center",
-      marginBottom: "16px"
-    }
-  }, "Your Significator"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: "10px",
-      justifyContent: "center"
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    className: `tab${sig === 28 ? " on" : ""}`,
-    onClick: () => setSig(28)
-  }, "The Man"), /*#__PURE__*/React.createElement("button", {
-    className: `tab${sig === 29 ? " on" : ""}`,
-    onClick: () => setSig(29)
-  }, "The Woman")), /*#__PURE__*/React.createElement("p", {
-    style: {
-      textAlign: "center",
-      fontSize: "11px",
-      fontStyle: "italic",
-      color: "rgba(40,25,5,.5)",
-      marginTop: "10px"
-    }
-  }, "The other court card, when it appears, reads as a significant figure — a partner only if the question or nearby cards say so.")), /*#__PURE__*/React.createElement("section", {
     style: {
       marginBottom: "44px"
     }
@@ -3665,14 +3930,22 @@ function LenormandOracle() {
       fontFamily: "'Cinzel',serif",
       letterSpacing: "2px"
     }
-  }, source === "ai" ? "✦ AI READING" : "✦ TRADITIONAL ENGINE"), source === "static" && engineError && /*#__PURE__*/React.createElement("p", {
+  }, source === "ai" ? "✦ AI READING" : "✦ TRADITIONAL ENGINE"), source === "static" && /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "right",
-      fontSize: "10px",
-      color: "rgba(160,60,40,.7)",
-      marginTop: "4px"
+      marginTop: "6px"
     }
-  }, "AI engine fell back: ", engineError))), /*#__PURE__*/React.createElement("div", {
+  }, engineError && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: "10px",
+      color: "rgba(160,60,40,.8)",
+      marginBottom: "6px"
+    }
+  }, "The AI reading didn't come through: ", engineError), /*#__PURE__*/React.createElement("button", {
+    className: "btn ghost",
+    onClick: retryAI,
+    disabled: retrying
+  }, retrying ? "Asking the AI…" : "Try the AI reading again")))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: "14px",
@@ -3686,7 +3959,10 @@ function LenormandOracle() {
     text: reading,
     drawn: drawn,
     spreadLabel: spread.label,
-    question: question
+    question: question,
+    source: source
+  }), phase === "reading" && reading && /*#__PURE__*/React.createElement(ListenButton, {
+    text: reading
   }), /*#__PURE__*/React.createElement("button", {
     className: "btn ghost",
     onClick: reset
@@ -3746,6 +4022,7 @@ function LenormandOracle() {
   }, "✦ · ✦ · ✦")));
 }
 ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(LenormandOracle));
+
 </script>
 <script>
 if ("serviceWorker" in navigator) {
