@@ -562,7 +562,7 @@ function isPartnerContext(question, neighborIds) {
 // Shared yes/no gate: only questions phrased as a direct yes/no ask get a verdict word.
 // Open questions ("what does X look like", "how is Y going") get a descriptive close instead.
 // Love/dating questions change how Bear and Woman read (Oct 18 convention).
-const LOVE_RE = /\b(love|loves|loved|relationship|dating|date|dates|romance|romantic|marry|marriage|engage(?:d|ment)?|boyfriend|girlfriend|husband|wife|crush|soulmate|attracted|attraction|sex|sexual|sexually|into me|come back to me|break ?up|flirt\w*|exes|interested in me|like me|likes me|hook ?up|kiss|intimate|intimacy|seeing each other|significant man|significant other|partner|ex)\b/i;
+const LOVE_RE = /\b(love|loves|loved|relationship|dating|date|dates|romance|romantic|marry|marriage|engage(?:d|ment)?|boyfriend|girlfriend|husband|wife|crush|soulmate|attracted|attraction|sex|sexual|sexually|into me|come back to me|break ?up|flirt\w*|exes|interested in me|like me|likes me|hook ?up|hinge|grindr|scruff|tinder|bumble|okcupid|kiss|intimate|intimacy|seeing each other|significant man|significant other|partner|ex)\b/i;
 function isLoveQuestion(q) {
   return !!q && LOVE_RE.test(q);
 }
@@ -919,7 +919,7 @@ function getPair(a, b) {
   return getCombo(a, b) || fusePair(a, b);
 }
 // ——— Shared reading rules: used by BOTH engines and by EVERY spread (3, 5, 9, Grand Tableau) ———
-const APP_VERSION = "v47";
+const APP_VERSION = "v48";
 // Playing-card insets (traditional Petit Lenormand).
 const INSET = {
   1: "9♥",
@@ -1216,11 +1216,31 @@ function auditReading(text, cards, question, weighing) {
   if (/\b(II|III|IV|VI|VII|VIII|IX)\b/.test(text)) issues.push("It uses Roman numerals for positions. Use card names.");
   if ((text.match(/\brather than\b|\binstead of\b/gi) || []).length > 1) issues.push(`It repeats "rather than" contrasts. Say what the cards show, not what they don't.`);
   if ((text.match(/\b(unconfirmed|not confirmed|confirms?|unverified|disputed|inconsistent|still|unsettled|undecided|hidden|unknown|unrevealed)\b/gi) || []).length > 3) issues.push("It repeats the same point in several paragraphs. Make each point once.");
-  if (/\b(opens? the day|the day opens|by (the )?(evening|afternoon|nightfall|the end of the day|its end|day'?s end)|later in the day|in the morning|by morning|as the day goes on)\b/i.test(text) && !/\b(morning|afternoon|evening|tonight|day)\b/i.test(question || "")) issues.push("It invents a timeline across the day. The cards give no times of day: remove that wording.");
+  if (/\b(opens? the day|the day opens|by (the )?(evening|afternoon|nightfall|the end of the day|its end|day'?s end)|later in the day|in the morning|by morning|as the day goes on|by the (close|end) of the (meeting|date|night|evening|weekend|day)|settles? into|as the (meeting|date|night|evening) (goes on|wears on|unfolds))\b/i.test(text) && !/\b(morning|afternoon|evening|tonight|day)\b/i.test(question || "")) issues.push("It invents a timeline (times of day, or a first-this-then-that order). The cards give no clock: remove that wording.");
+  if (/\bappears? twice\b|\btwice in the (spread|structure|grid|square|line)\b/i.test(text)) issues.push("It says a card appears twice. Every card is drawn once: remove that.");
+  if (/\bat full weight\b|\b(favorable|hard) card at\b/i.test(text)) issues.push('It uses the app\'s instruction words ("at full weight"). Say it in plain reader\'s language.');
+  if (cards.length === 36) {
+    const m = cards.findIndex(c => c.id === 28);
+    if (m !== -1 && m < 32) {
+      const r = Math.floor(m / 8),
+        col = m % 8;
+      const missing = [];
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const rr = r + dr,
+          cc = col + dc;
+        if ((dr || dc) && rr >= 0 && rr < 4 && cc >= 0 && cc < 8) {
+          const nmx = cards[rr * 8 + cc].name;
+          if (!new RegExp(`\\b${nmx}\\b`, "i").test(text)) missing.push(nmx);
+        }
+      }
+      if (missing.length) issues.push(`It skips cards touching the Man: ${missing.join(", ")}. Read each of them.`);
+    }
+    if (cards.some(c => c.id === 29) && !/\bWoman\b/.test(text)) issues.push("It leaves out the Woman, your partner card. Read where it sits from the Man.");
+  }
   {
     const paras = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
     const last = paras[paras.length - 1] || "";
-    if (paras.length > 2 && /^(overall|in short|in sum|all told|altogether|taken together|put together|read as a whole|as a whole|the (whole )?(line|square|spread|tableau|picture|reading) as a whole|so,? (in|all)|in the end,? the (line|spread|square))\b/i.test(last)) issues.push("The last paragraph sums up what the reading already said. Cut it and stop after the last new point.");
+    if (paras.length > 2 && (/^(overall|in short|in sum|all told|all in all|altogether|taken (together|with)|put together|read as a whole|as a whole|the (whole )?(line|square|spread|tableau|picture|reading) as a whole|the (precise |overall )?(shape|pattern|arc|story|picture) of|so,? (in|all)|in the end,? the (line|spread|square))\b/i.test(last) || /(?:^|[.!?]\s+)(overall|all in all|taken (together|with)|the pattern (moves|runs|goes)|in short|in sum)\b[^.!?]*[.!?]?\s*$/i.test(last))) issues.push("The ending sums up what the reading already said. Cut that summary and stop after the last new point.");
   }
   if (cards.some(c => c.id === 29) && /\b(she|her|herself)\b/i.test(text) && !/\b(she|her|mom|mother|sister|wife|girlfriend|aunt|niece|daughter|grandmother|woman|lady)\b/i.test(question || "")) issues.push('It calls the person behind the Woman card "she". That card has no set gender: use the name, "this person" or "your partner card".');
   return issues;
@@ -1744,7 +1764,24 @@ function buildDirectionFacts(cards, label) {
       if (above) bits.push(`${nm(above)} above`);
       if (below) bits.push(`${nm(below)} below`);
     }
-    lines.push(`- ${nm(c)}: ${bits.join("; ") || "nothing touching it on the sides that matter"}. ${d.rule}`);
+    // A line has no above or below, so leave those parts of the rule out there.
+    const rule = isLine ? d.rule.split(/(?<=\.)\s+/).filter(t => !/\b(above|below|beneath|under|roots|branches|hooves|paws)\b/i.test(t)).join(" ") : d.rule;
+    // Spell out which card each part of the rule lands on, so the reading can't flip it.
+    const so = [];
+    if (d.faces) {
+      const ahead = d.faces === "right" ? right : left;
+      const behind = d.faces === "right" ? left : right;
+      if (ahead) so.push(`"the card it faces" is ${nm(ahead)}`);
+      if (behind) so.push(`"the card behind" is ${nm(behind)}`);
+    } else if (d.sides) {
+      if (left) so.push(`the ${d.sides[0]} side rule applies to ${nm(left)}, not to the ${c.name}`);
+      if (right) so.push(`the ${d.sides[1]} side rule applies to ${nm(right)}, not to the ${c.name}`);
+    }
+    if (!isLine && (d.vertical || d.faces || d.sides)) {
+      if (above) so.push(`"above" is ${nm(above)}`);
+      if (below) so.push(`"below" is ${nm(below)}`);
+    }
+    lines.push(`- ${nm(c)}: ${bits.join("; ") || "nothing touching it on the sides that matter"}. ${rule}${so.length ? ` So: ${so.join("; ")}.` : ""}`);
   });
   // Man and Woman: do they face each other or turn their backs?
   const mi = cards.findIndex(c => c.id === 28),
@@ -3183,7 +3220,7 @@ ${topicNotes.length ? topicNotes.map(([c, m]) => `- ${c.name} here = ${m}.`).joi
 
 WEIGHING (already counted for you${isGT ? " from the cards touching the Man plus the four fate cards" : ""})
 - Favorable: ${nm(weighing.good)}. Hard: ${nm(weighing.hard)}. Neutral: ${nm(weighing.neutral)}.
-- ${questionIsYesNo ? `Lean: ${weighing.answer}. ` : ""}Overall tone: ${weighing.tone === "good" ? "good. Give the favorable cards their full weight and mention any hard card once" : weighing.tone === "hard" ? "hard. Say so honestly and do not brighten it" : "even"}.`;
+- ${questionIsYesNo ? `Lean: ${weighing.answer}. ` : ""}Overall tone: ${weighing.tone === "good" ? "good. Give the favorable cards real weight and mention any hard card once" : weighing.tone === "hard" ? "hard. Say so honestly and do not brighten it" : "even"}.`;
 
   // Shared discipline block — applies to every spread.
   const coreRules = `CORE RULE
@@ -3193,8 +3230,10 @@ Answer only as specifically as the cards support. When the cards don't support a
 - Never use missing cards as evidence. "No Fox, so no deception" is not allowed. Absent cards prove nothing. Never describe what is absent from the spread at all ("no card of action appears", "nothing on his side", "no Man in the line").
 - Use recognizable traditional meanings. Do not bend a card's meaning to fit the question (e.g. House does not become "an authentic card layout").
 - Read forward only. Every card describes what is ahead, never the past. Do not say what "has been", "is receding" or "is behind you".
-- Never invent a timeline. No times of day ("opens the day", "by evening", "by its end") and no first-this-then-that schedule. Speak to timing only from the TIMING NOTES and the question's own timeframe.
-- Do not end with a paragraph that sums up or restates what you already said. Stop after the last new point.
+- Never invent a timeline. No times of day ("opens the day", "by evening", "by its end") and no first-this-then-that schedule ("starts warmly, then settles into", "by the close of the meeting"). Rows and lines are not a clock. Speak to timing only from the TIMING NOTES and the question's own timeframe.
+- Do not end with a paragraph or sentence that sums up or restates what you already said ("Overall", "Taken together", "The shape of it", "The pattern moves from"). Stop after the last new point.
+- Each card is drawn once. Never say a card "appears twice" or is repeated.
+- Use plain reader's language. Never echo these instructions ("at full weight", "fixed", "favorable side", "hard card").
 - Never mention an undrawn card, not even to say it is missing or that someone "has no card".
 - Say who moves toward whom only if a drawn card shows it. If the Man was not drawn, do not write "toward you".
 - Read cards in the context of the question, not by automatic association. Snake does not automatically mean lying or a third party. Tree does not automatically mean health.
@@ -3246,7 +3285,7 @@ C. COUNT EACH CARD ONCE
 - A card that appears in several lines (row, column, diagonal) counts as one piece of evidence. Do not describe it as "confirmed" by separate threads.
 
 D. HARD CARDS, AGAIN
-- Do not frame Coffin, Cross, Mountain, or Scythe as a stepping stone to something positive ("an ending preceding commitment"). State what the hard card means in its position first, at full weight.
+- Do not frame Coffin, Cross, Mountain, or Scythe as a stepping stone to something positive ("an ending preceding commitment"). State what the hard card means in its position first, plainly.
 
 E. TIMING IS ANSWERABLE
 - Do not decline a timeframe. Read speed from the cards: Rider, Birds, Clover, Scythe = fast; Stork, Ship = moderate; Tree, Lilies, Mountain, Anchor, Coffin = slow. Key is not a speed card.
@@ -3282,7 +3321,7 @@ J. POSITIONS AND TIME
 - When the question has a deadline, judge each card's size and speed against it and say whether the cards fit inside that window. Clover is small and brief, Rider and Birds are quick, Stork and Ship are moderate, Tree and Lilies are slow, Mountain, Anchor and Coffin are slow or stopped.
 
 K. WEIGH BY COUNT
-- Count the cards. If most lean one way, the reading leans that way and you say so plainly. Never call a line "close to even" or "mixed" when most cards agree. A hard closing card still counts at full weight: report it as the hard end of an otherwise favorable line, not as a reason to hedge everything.
+- Count the cards. If most lean one way, the reading leans that way and you say so plainly. Never call a line "close to even" or "mixed" when most cards agree. A hard closing card still counts fully: report it as the hard end of an otherwise favorable line, not as a reason to hedge everything.
 - A hard card in the first position describes the current situation, and it stays in force unless a card next to it clearly clears it. Do not treat it as already resolved.
 
 L. NO UNDRAWN CARDS
@@ -3337,7 +3376,47 @@ ${["Heart", "Fish", "Fox", "Tree"].map(domainName => {
   const personFacts = [manIdx !== -1 && `- Man (the person asking) is at ${where(manIdx)}.`, bearIdx !== -1 && loveQ && `- Bear (the love interest${counterpartName ? `: ${counterpartName}` : ""}) is at ${where(bearIdx)}.`, womanIdx !== -1 && `- Woman (${loveQ || !counterpartName ? "the partner card" : "the main other person"}) is at ${where(womanIdx)}. Do not call that person "she" unless the question names a woman.`].filter(Boolean).join("\n").replace(/^(?=.)/, "PERSON CARDS IN THIS DRAW (fixed — use exactly as stated):\n");
   const dirFacts = buildDirectionFacts(cards, lbl);
   const timingFacts = buildTimingFacts(cards, lbl);
-  const dirTimeBlock = `DIRECTION FACTS FOR THIS DRAW (fixed — the way each drawn figure faces in the card art, and what touches each side; use exactly as stated):
+  const L = ids => ids.map(i => cards[i].name).join(" – ");
+  const layoutFacts = is9 ? `LINES OF THIS SQUARE (read every one of these eight, each as its own three-card sequence; none of them is a timeline):
+- Top row: ${L([0, 1, 2])}
+- Middle row: ${L([3, 4, 5])}
+- Bottom row: ${L([6, 7, 8])}
+- Left column: ${L([0, 3, 6])}
+- Center column: ${L([1, 4, 7])}
+- Right column: ${L([2, 5, 8])}
+- Diagonal: ${L([0, 4, 8])}
+- Diagonal: ${L([2, 4, 6])}
+
+` : isGT ? (() => {
+    const m = cards.findIndex(c => c.id === 28);
+    if (m === -1 || m > 31) return "";
+    const r = Math.floor(m / 8),
+      col = m % 8;
+    const around = [];
+    const names = {
+      "-1,-1": "up and to the left",
+      "-1,0": "above",
+      "-1,1": "up and to the right",
+      "0,-1": "to the left",
+      "0,1": "to the right",
+      "1,-1": "down and to the left",
+      "1,0": "below",
+      "1,1": "down and to the right"
+    };
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const rr = r + dr,
+        cc = col + dc;
+      if ((dr || dc) && rr >= 0 && rr < 4 && cc >= 0 && cc < 8) around.push(`- ${names[`${dr},${dc}`]}: ${cards[rr * 8 + cc].name} (position ${rr * 8 + cc + 1})`);
+    }
+    const w = cards.findIndex(c => c.id === 29);
+    return `CARDS TOUCHING THE MAN (read every one of these):
+${around.join("\n")}
+${w !== -1 ? `- The Woman (partner card) is at position ${w + 1}. Read where it sits from the Man and what lies between them.\n` : ""}
+`;
+  })() : `MIDDLE CARD: the middle card of this line is ${cards[Math.floor(cards.length / 2)].name}. Only that card is "in the middle" or "at the center".
+
+`;
+  const dirTimeBlock = `${layoutFacts}DIRECTION FACTS FOR THIS DRAW (fixed — the way each drawn figure faces in the card art, and what touches each side; use exactly as stated):
 ${dirFacts.length ? dirFacts.join("\n") : "- None of the drawn cards has a direction. Do not mention direction."}
 - Use these facts: say which card a figure looks or moves toward and which card is behind it, and apply each card's direction rule. Never mention direction for a card that has none, and never invent one.
 
@@ -3442,7 +3521,7 @@ Lenormand reading rules (follow strictly):
 2. For a 3-card line: read as a noun+verb+noun or subject+condition+outcome combination. The center card is modified by both flanking cards.
 3. For a 5-card line: read the neighboring pairs (first+second, second+third, third+fourth, fourth+fifth). Use the skip-pairs (first+third, third+fifth) only if they add something new. Do not write a closing "arc" or "from start to end" paragraph (see rule I). The center card is the subject everything orbits.
 4. If the Man appears, name what flanks him on each side. If the Woman also appears, say what sits between them.
-5. After the verdict, give the combination or pairing that names the situation most precisely — not necessarily the first card in sequence.
+5. In the opening paragraph, right after the verdict, give the combination or pairing that names the situation most precisely — not necessarily the first card in sequence. Do not save it for a closing paragraph.
 6. Write in flowing prose, 2–4 paragraphs. No bullets, no headers.
 7. ${verdictInstruction}
 8. Stop when the supporting combinations are explained. No closing flourish.
@@ -3569,7 +3648,7 @@ Lead with the verdict.`;
       // Check the finished reading against the rules (every spread). If it breaks any, ask for a corrected copy.
       // A wrong verdict gets a second correction; other problems get one.
       let issues = r.truncated ? [] : auditReading(r.text, cards, question, weighing);
-      for (let fix = 0; issues.length && fix < (contradictsVerdict(r.text, question, weighing) ? 2 : 1); fix++) {
+      for (let fix = 0; issues.length && fix < 2; fix++) {
         try {
           const fixed = await attemptOnce([{
             role: "user",
