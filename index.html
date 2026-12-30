@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lenormand">
 <meta name="theme-color" content="#ede0c0">
-<style>html,body{margin:0;padding:0;}</style>
+<style>html,body{margin:0;padding:0;}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -575,10 +575,10 @@ function checkQuestionWording(q, spreadKey) {
   const couple = /\b(break ?up|marry|married|wedding|together|relationship|mov(?:e|ing) in|between|couple|become of|split|divorce|reconcile)\b/i;
   if (/\band\/or\b/i.test(t) || (t.match(/\?/g) || []).length > 1 || /\b(and|also)\s+(will|is|are|does|do|can|did|would|has|have)\b/i.test(t)) issues.push("it asks more than one thing — pick one question");else if (/\b(?!I\b)[A-Z][a-z]+ (and|&) (?!I\b)[A-Z][a-z]+/.test(t) && !couple.test(t)) issues.push("it asks about two people — pick one");
   if (/\b(or|vs\.?|versus|either)\b/i.test(t.replace(/and\/or/gi, ""))) issues.push("it's an either/or — ask about one option");
-  if (/\bshould\b/i.test(t)) issues.push("it uses \"should\" — ask what will happen, not what to do");
+  if (/\bshould\b/i.test(t)) issues.push('it uses "should" — ask what will happen, not what to do');
   if (/\b(not|never|no one|nobody|nothing|won't|don't|doesn't|isn't|aren't|wasn't|can't|couldn't|wouldn't)\b/i.test(t) || /n['’]t\b/i.test(t)) issues.push("it's phrased as a negative — ask it in the positive");
   if (/\b(finally|obviously|surely|really|isn['’]t it|don['’]t you think)\b/i.test(t)) issues.push("the wording leads toward an answer");
-  if (/^why\b/i.test(t)) issues.push("\"why\" assumes something is already true — ask what will happen");
+  if (/^why\b/i.test(t)) issues.push('"why" assumes something is already true — ask what will happen');
   if (/\bany of (my|the|his|her)\b|\b(romantic )?prospects\b/i.test(t)) issues.push("it isn't specific — name one person");
   if (spreadKey !== "36" && /^what('s| is| will| can)\b.*\b(happen|going on|expect)\b(?!.*\b(with|to|me and|and i|between me|about|for|if)\b)/i.test(t)) issues.push("it's very broad — name one area, such as love, money or work");
   if (/\b(now|currently)\b/i.test(t) && !/\b(between|from) now\b|\bnow (and|until|to|through)\b/i.test(t)) issues.push("it asks about right now — the cards look ahead, so ask what will happen");
@@ -919,71 +919,201 @@ function getPair(a, b) {
   return getCombo(a, b) || fusePair(a, b);
 }
 // ——— Shared reading rules: used by BOTH engines and by EVERY spread (3, 5, 9, Grand Tableau) ———
-const APP_VERSION = "v46";
+const APP_VERSION = "v47";
 // Playing-card insets (traditional Petit Lenormand).
 const INSET = {
-  1: "9♥", 2: "6♦", 3: "10♠", 4: "K♥", 5: "7♥", 6: "K♣", 7: "Q♣", 8: "9♦", 9: "Q♠",
-  10: "J♦", 11: "J♣", 12: "7♦", 13: "J♠", 14: "9♣", 15: "10♣", 16: "6♥", 17: "Q♥", 18: "10♥",
-  19: "6♠", 20: "8♠", 21: "8♣", 22: "Q♦", 23: "7♣", 24: "J♥", 25: "A♣", 26: "10♦", 27: "7♠",
-  28: "A♥", 29: "A♠", 30: "K♠", 31: "A♦", 32: "8♥", 33: "8♦", 34: "K♦", 35: "9♠", 36: "6♣"
+  1: "9♥",
+  2: "6♦",
+  3: "10♠",
+  4: "K♥",
+  5: "7♥",
+  6: "K♣",
+  7: "Q♣",
+  8: "9♦",
+  9: "Q♠",
+  10: "J♦",
+  11: "J♣",
+  12: "7♦",
+  13: "J♠",
+  14: "9♣",
+  15: "10♣",
+  16: "6♥",
+  17: "Q♥",
+  18: "10♥",
+  19: "6♠",
+  20: "8♠",
+  21: "8♣",
+  22: "Q♦",
+  23: "7♣",
+  24: "J♥",
+  25: "A♣",
+  26: "10♦",
+  27: "7♠",
+  28: "A♥",
+  29: "A♠",
+  30: "K♠",
+  31: "A♦",
+  32: "8♥",
+  33: "8♦",
+  34: "K♦",
+  35: "9♠",
+  36: "6♣"
 };
 // Topic-first meanings. `cards` = what a card means when the question is about this topic.
 // `yes` / `no` = cards that name the thing asked about, or its opposite, whatever their general tone.
 const TOPICS = [{
   name: "a breakup or an ending",
   re: /\b(break(?:ing)? ?up|broke up|split up|separat\w*|divorc\w*|end(?:s|ing)? (?:it|things|the relationship|with)|relationship end|leave (?:him|her|them|me)|quit|resign)\b/i,
-  cards: { 8: "the ending itself", 10: "the sudden cut, the split itself", 24: "love still present", 25: "the bond that holds them", 18: "loyalty", 35: "staying put", 4: "the shared home" },
-  yes: [8, 10], no: [24, 25, 18, 35]
+  cards: {
+    8: "the ending itself",
+    10: "the sudden cut, the split itself",
+    24: "love still present",
+    25: "the bond that holds them",
+    18: "loyalty",
+    35: "staying put",
+    4: "the shared home"
+  },
+  yes: [8, 10],
+  no: [24, 25, 18, 35]
 }, {
   name: "marriage or commitment",
   re: /\b(marry|marries|married|marriage|wedding|engaged|engagement|propose|proposal|commit(?:ted|ment)?|exclusive)\b/i,
-  cards: { 25: "the commitment itself", 20: "the ceremony, the wedding gathering", 24: "love", 9: "the proposal or celebration", 27: "the invitation or license", 35: "lasting stability" },
-  yes: [25, 20, 35], no: []
+  cards: {
+    25: "the commitment itself",
+    20: "the ceremony, the wedding gathering",
+    24: "love",
+    9: "the proposal or celebration",
+    27: "the invitation or license",
+    35: "lasting stability"
+  },
+  yes: [25, 20, 35],
+  no: []
 }, {
   name: "sex",
   re: /\b(sex|sexual|sexually|hook(?:ing)? ?up|sleep(?:ing)? (?:with|together)|intimate|intimacy)\b/i,
-  cards: { 30: "sex", 11: "physical passion, sex", 24: "desire with feeling", 7: "seduction, temptation", 27: "flirty messages", 12: "flirty talk" },
-  yes: [30, 11], no: []
+  cards: {
+    30: "sex",
+    11: "physical passion, sex",
+    24: "desire with feeling",
+    7: "seduction, temptation",
+    27: "flirty messages",
+    12: "flirty talk"
+  },
+  yes: [30, 11],
+  no: []
 }, {
   name: "travel or a vacation",
   re: /\b(vacation|trip|travel\w*|holiday|cruise|flight|fly|beach|getaway|visit(?:ing)?|fort lauderdale|florida|road ?trip)\b/i,
-  cards: { 3: "the trip itself", 34: "the water and the beach, then the money for it", 31: "sun and warm weather", 22: "the route, a choice of plans", 27: "the booking or invitation", 26: "details not known yet", 4: "home, or the place you stay", 33: "the plan opens up", 21: "a delay or block to going", 17: "a change of place" },
-  yes: [3, 34, 31, 17], no: []
+  cards: {
+    3: "the trip itself",
+    34: "the water and the beach, then the money for it",
+    31: "sun and warm weather",
+    22: "the route, a choice of plans",
+    27: "the booking or invitation",
+    26: "details not known yet",
+    4: "home, or the place you stay",
+    33: "the plan opens up",
+    21: "a delay or block to going",
+    17: "a change of place"
+  },
+  yes: [3, 34, 31, 17],
+  no: []
 }, {
   name: "work",
   re: /\b(job|work|boss|career|promotion|interview|raise|coworker|office|bid|project|hired|client)\b/i,
-  cards: { 14: "the job itself", 19: "the company", 15: "the boss, or strong pay", 25: "the contract", 27: "the offer or paperwork", 34: "the pay", 35: "steady work" },
-  yes: [25], no: []
+  cards: {
+    14: "the job itself",
+    19: "the company",
+    15: "the boss, or strong pay",
+    25: "the contract",
+    27: "the offer or paperwork",
+    34: "the pay",
+    35: "steady work"
+  },
+  yes: [25],
+  no: []
 }, {
   name: "money",
   re: /\b(money|financ\w*|pay|paid|payment|rent|debt|loan|income|bonus|afford|sell|buy|price|bill)\b/i,
-  cards: { 34: "the money itself", 15: "a large sum, financial strength", 23: "money draining away", 27: "the bill, check or paperwork", 25: "the agreement", 35: "steady income", 22: "something that repeats, such as a monthly payment" },
-  yes: [34, 15], no: []
+  cards: {
+    34: "the money itself",
+    15: "a large sum, financial strength",
+    23: "money draining away",
+    27: "the bill, check or paperwork",
+    25: "the agreement",
+    35: "steady income",
+    22: "something that repeats, such as a monthly payment"
+  },
+  yes: [34, 15],
+  no: []
 }, {
   name: "contact",
   re: /\b(hear from|text(?:s|ing)?|call(?:s|ing)?|contact\w*|reach(?:es|ing)? out|respond\w*|repl(?:y|ies)|message\w*|friend request|write (?:to )?me)\b/i,
-  cards: { 1: "the contact arriving", 27: "the written message", 12: "the call or the talk", 21: "silence, a delay in answering", 19: "someone keeping to himself", 6: "an unclear signal" },
-  yes: [1, 27, 12], no: [21, 19]
+  cards: {
+    1: "the contact arriving",
+    27: "the written message",
+    12: "the call or the talk",
+    21: "silence, a delay in answering",
+    19: "someone keeping to himself",
+    6: "an unclear signal"
+  },
+  yes: [1, 27, 12],
+  no: [21, 19]
 }, {
   name: "a return",
   re: /\b(com(?:e|es|ing) back|get(?:ting)? back together|reconcil\w*|reunit\w*|reunion|return(?:s|ing)?)\b/i,
-  cards: { 17: "the return, a change back", 1: "the approach", 25: "the bond picked up again", 8: "the ending holding", 10: "the cut holding", 22: "more than one path, or something repeating" },
-  yes: [17, 1, 25], no: []
+  cards: {
+    17: "the return, a change back",
+    1: "the approach",
+    25: "the bond picked up again",
+    8: "the ending holding",
+    10: "the cut holding",
+    22: "more than one path, or something repeating"
+  },
+  yes: [17, 1, 25],
+  no: []
 }, {
   name: "home",
   re: /\b(house|home|apartment|mov(?:e|es|ing) in|tenant|kitchen|renovat\w*|contractor|install\w*|repair\w*)\b/i,
-  cards: { 4: "the home itself", 17: "the move or upgrade", 14: "something off, not done as promised", 25: "the lease or contract", 35: "settled for good" },
-  yes: [4, 17, 35], no: []
+  cards: {
+    4: "the home itself",
+    17: "the move or upgrade",
+    14: "something off, not done as promised",
+    25: "the lease or contract",
+    35: "settled for good"
+  },
+  yes: [4, 17, 35],
+  no: []
 }, {
   name: "whether something works properly",
   re: /\b(app|website|software|program|computer|laptop|working|works properly|correct|accurate|accurately|accuracy|fixed)\b/i,
-  cards: { 34: "plenty, things flowing", 11: "repeated testing, back-and-forth", 26: "something not seen yet", 33: "the fix, the solution", 14: "an error, something off", 23: "small glitches", 31: "it works, clear results", 17: "an improvement", 21: "something stuck", 5: "slow, steady progress" },
-  yes: [33, 31, 17], no: []
+  cards: {
+    34: "plenty, things flowing",
+    11: "repeated testing, back-and-forth",
+    26: "something not seen yet",
+    33: "the fix, the solution",
+    14: "an error, something off",
+    23: "small glitches",
+    31: "it works, clear results",
+    17: "an improvement",
+    21: "something stuck",
+    5: "slow, steady progress"
+  },
+  yes: [33, 31, 17],
+  no: []
 }, {
   name: "health",
   re: /\b(health\w*|sick\w*|illness|ill|doctor|surgery|heal(?:s|ing)?|recover\w*|medical|diagnos\w*)\b/i,
-  cards: { 5: "health itself", 19: "the hospital or clinic", 31: "strength and energy", 8: "being laid up", 23: "being worn down", 17: "improvement" },
-  yes: [], no: []
+  cards: {
+    5: "health itself",
+    19: "the hospital or clinic",
+    31: "strength and energy",
+    8: "being laid up",
+    23: "being worn down",
+    17: "improvement"
+  },
+  yes: [],
+  no: []
 }];
 function topicsFor(question) {
   return question ? TOPICS.filter(t => t.re.test(question)) : [];
@@ -1013,9 +1143,11 @@ function verdictCards(cards) {
   const m = cards.findIndex(c => c.id === 28);
   const set = cards.slice(32).filter(c => c.id !== 28);
   if (m >= 0 && m < 32) {
-    const row = Math.floor(m / 8), col = m % 8;
+    const row = Math.floor(m / 8),
+      col = m % 8;
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-      const r = row + dr, c = col + dc;
+      const r = row + dr,
+        c = col + dc;
       if ((dr || dc) && r >= 0 && r < 4 && c >= 0 && c < 8) set.push(cards[r * 8 + c]);
     }
   }
@@ -1084,1366 +1216,1832 @@ function auditReading(text, cards, question, weighing) {
   if (/\b(II|III|IV|VI|VII|VIII|IX)\b/.test(text)) issues.push("It uses Roman numerals for positions. Use card names.");
   if ((text.match(/\brather than\b|\binstead of\b/gi) || []).length > 1) issues.push(`It repeats "rather than" contrasts. Say what the cards show, not what they don't.`);
   if ((text.match(/\b(unconfirmed|not confirmed|confirms?|unverified|disputed|inconsistent|still|unsettled|undecided|hidden|unknown|unrevealed)\b/gi) || []).length > 3) issues.push("It repeats the same point in several paragraphs. Make each point once.");
+  if (/\b(opens? the day|the day opens|by (the )?(evening|afternoon|nightfall|the end of the day|its end|day'?s end)|later in the day|in the morning|by morning|as the day goes on)\b/i.test(text) && !/\b(morning|afternoon|evening|tonight|day)\b/i.test(question || "")) issues.push("It invents a timeline across the day. The cards give no times of day: remove that wording.");
+  {
+    const paras = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+    const last = paras[paras.length - 1] || "";
+    if (paras.length > 2 && /^(overall|in short|in sum|all told|altogether|taken together|put together|read as a whole|as a whole|the (whole )?(line|square|spread|tableau|picture|reading) as a whole|so,? (in|all)|in the end,? the (line|spread|square))\b/i.test(last)) issues.push("The last paragraph sums up what the reading already said. Cut it and stop after the last new point.");
+  }
+  if (cards.some(c => c.id === 29) && /\b(she|her|herself)\b/i.test(text) && !/\b(she|her|mom|mother|sister|wife|girlfriend|aunt|niece|daughter|grandmother|woman|lady)\b/i.test(question || "")) issues.push('It calls the person behind the Woman card "she". That card has no set gender: use the name, "this person" or "your partner card".');
   return issues;
 }
+// Playing-card insets (rank and suit) shown in the top-right corner of each card.
+const SUIT = {
+  H: {
+    sym: "♥",
+    name: "hearts",
+    red: true
+  },
+  D: {
+    sym: "♦",
+    name: "diamonds",
+    red: true
+  },
+  C: {
+    sym: "♣",
+    name: "clubs",
+    red: false
+  },
+  S: {
+    sym: "♠",
+    name: "spades",
+    red: false
+  }
+};
+const INSETS = Object.fromEntries(Object.entries({
+  1: "9H",
+  2: "6D",
+  3: "10S",
+  4: "KH",
+  5: "7H",
+  6: "KC",
+  7: "QC",
+  8: "9D",
+  9: "QS",
+  10: "JD",
+  11: "JC",
+  12: "7D",
+  13: "JS",
+  14: "9C",
+  15: "10C",
+  16: "6H",
+  17: "QH",
+  18: "10H",
+  19: "6S",
+  20: "8S",
+  21: "8C",
+  22: "QD",
+  23: "7C",
+  24: "JH",
+  25: "AC",
+  26: "10D",
+  27: "7S",
+  28: "AH",
+  29: "AS",
+  30: "KS",
+  31: "AD",
+  32: "8H",
+  33: "8D",
+  34: "KD",
+  35: "9S",
+  36: "6C"
+}).map(([id, code]) => {
+  const s = SUIT[code.slice(-1)];
+  return [Number(id), {
+    rank: code.slice(0, -1),
+    suit: s.sym,
+    suitName: s.name,
+    red: s.red
+  }];
+}));
+
+// Red/black yes-no count: hearts and diamonds count yes, spades and clubs count no.
+// Worked out in code only and never shown to the AI, so the two methods stay separate.
+function redBlackCount(cards) {
+  const yes = cards.filter(c => INSETS[c.id]?.red).length;
+  const no = cards.length - yes;
+  const verdict = yes > no ? "Yes" : no > yes ? "No" : "Tie";
+  return {
+    yes,
+    no,
+    verdict,
+    text: `Red-black count: ${yes} yes, ${no} no = ${verdict}`
+  };
+}
+// Pull the card-meaning verdict from the first words of a reading (Yes / No / Unclear).
+function meaningVerdict(text) {
+  const t = (text || "").replace(/^["'“”\s*]+/, "");
+  const m = t.match(/^(yes|no)\b/i) || t.slice(0, 260).match(/(?:^|[—:.!?]\s*)(yes|no)\b/i);
+  return m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : "";
+}
+// The two yes/no verdicts, kept separate so each method can be tracked on its own.
+// Returns null unless the question is a yes/no question.
+function verdictPair(question, cards, text) {
+  if (!isYesNo(question) || !cards || !cards.length || !text) return null;
+  const mv = meaningVerdict(text);
+  const meaning = `Card meaning: ${mv || "not stated"}`;
+  // A Grand Tableau lays out all 36 cards, so red and black always split 18-18: skip the count there.
+  if (cards.length >= 36) return {
+    meaning,
+    redBlack: null,
+    text: meaning
+  };
+  const rb = redBlackCount(cards);
+  return {
+    meaning,
+    redBlack: rb.text,
+    text: `${meaning} · ${rb.text}`
+  };
+}
+function VerdictPair({
+  question,
+  cards,
+  text,
+  small
+}) {
+  const v = verdictPair(question, cards, text);
+  if (!v) return null;
+  const box = {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px",
+    justifyContent: "center",
+    margin: small ? "0 0 14px" : "18px 0 4px"
+  };
+  const pill = {
+    border: "1px solid rgba(40,25,5,.25)",
+    borderRadius: "14px",
+    padding: small ? "4px 10px" : "6px 14px",
+    fontSize: small ? "12px" : "13px",
+    color: "#1a1008",
+    background: "rgba(255,255,255,.55)",
+    fontFamily: "'Cinzel',serif",
+    letterSpacing: "1px"
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "verdict-pair",
+    style: box
+  }, /*#__PURE__*/React.createElement("span", {
+    style: pill
+  }, v.meaning), v.redBlack && /*#__PURE__*/React.createElement("span", {
+    style: pill
+  }, v.redBlack));
+}
+// Split a reading into paragraphs so it lays out the same on phones and desktop.
+function ReadingParas({
+  text,
+  className,
+  style
+}) {
+  const paras = String(text || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  return /*#__PURE__*/React.createElement("div", {
+    className: className
+  }, paras.map((p, i) => /*#__PURE__*/React.createElement("p", {
+    key: i,
+    style: {
+      ...style,
+      margin: i === paras.length - 1 ? 0 : "0 0 1em"
+    }
+  }, p)));
+}
+
+// Which way each figure faces, from John's directionality notes (after u/Fate_Fabrice).
+// faces: "right" / "left" = the side the figure looks or moves toward in the drawing.
+// rule = how to read the cards around it. Cards with no direction are left out.
+const DIRECTION = {
+  1: {
+    faces: "right",
+    rule: "The card he rides toward is where the news or visitor is heading; the card behind him is where it comes from. A card below his hooves is trampled or sped up."
+  },
+  2: {
+    sides: ["lucky", "thorny"],
+    rule: "The card on its left (lucky) side gets the luck; the card on its right touches the thorny, shadowed side."
+  },
+  3: {
+    faces: "right",
+    rule: "The card ahead is the destination; the card behind is what is left behind. Like the Rider, but slower."
+  },
+  5: {
+    sides: ["lush", "withered"],
+    vertical: true,
+    rule: "The card on the lush left side is fed; the card on the withered right side is weakened. A card below the roots drains it; a card above, in the branches, is boosted."
+  },
+  6: {
+    sides: ["light", "dark"],
+    rule: "The card on the light left side clears soon; the card on the dark right side is where the trouble sits."
+  },
+  7: {
+    faces: "left",
+    vertical: true,
+    rule: "The card the Snake faces is the one it poisons or complicates; the card at its tail is a hidden route or detour. A card below its belly is hidden knowledge; a card the Snake sits above is exposed."
+  },
+  8: {
+    sides: ["covered", "bare"],
+    rule: "The card on the covered left side (pall and candle) is what ends; the card on the bare right side is weakened or sickly."
+  },
+  10: {
+    vertical: true,
+    rule: "The blade points down: the card below is the one cut. The handle points up: the card above gets a push."
+  },
+  11: {
+    faces: "right",
+    rule: "The card the tips point at takes the force; the card behind is swept away."
+  },
+  14: {
+    faces: "left",
+    vertical: true,
+    rule: "The card at the Fox's nose is where the mistake or deceit is; the card at its tail is cunning but not deceiving. A card below it is red-flagged; a person card above it is shrewd."
+  },
+  15: {
+    faces: "left",
+    vertical: true,
+    rule: "The card the Bear faces is what it guards or goes after; a card beneath its paws is strength that can be used. Bear above the significator among hard cards is a looming threat."
+  },
+  16: {
+    position: true,
+    vertical: true,
+    rule: "Stars are stronger above or to the right of the significator."
+  },
+  17: {
+    faces: "right",
+    vertical: true,
+    rule: "The card the Stork faces is where the change is heading; the card behind it is what is left. Stork above the significator is a good sign."
+  },
+  19: {
+    vertical: true,
+    rule: "A card below the Tower is the past or the foundation; a card above is the long-term future. Between Man and Woman, the person on the left starts the separation. Tower right after a person shows that person alone."
+  },
+  20: {
+    position: true,
+    rule: "Garden to the left of (before) a person shows someone outgoing; Garden to the right shows someone reserved."
+  },
+  21: {
+    sides: ["gentle", "steep"],
+    rule: "The card on the steep right side faces the harder climb. Mountain between two people blocks them from each other."
+  },
+  22: {
+    sides: ["narrow", "wide"],
+    rule: "The wide road to the right is the better path; the narrow road to the left, with the birds, is the worse one."
+  },
+  23: {
+    faces: "left",
+    rule: "The Mice gnaw at the card they face; the card behind them is already damaged."
+  },
+  24: {
+    touch: true,
+    rule: "Hard cards touching the Heart prick it like thorns."
+  },
+  25: {
+    position: true,
+    rule: "Ring well to the left of the significator points to a separation; to the right, a union coming."
+  },
+  26: {
+    sides: ["spine", "pages"],
+    vertical: true,
+    rule: "The card on the spine side (left) is known; the card on the pages side (right) is the secret. A card below the Book is known; a card above is still to be worked out."
+  },
+  27: {
+    position: true,
+    rule: "Letter to the right of the significator: you receive it. To the left: you send first. Letter right before another person: a surface-level contact."
+  },
+  28: {
+    faces: "right",
+    person: true,
+    rule: "The card the Man looks at is his interest; the card behind him is what he turns away from."
+  },
+  29: {
+    faces: "left",
+    person: true,
+    rule: "The card the Woman looks at is that person's interest; the card behind the Woman is what that person turns away from."
+  },
+  30: {
+    vertical: true,
+    rule: "The card above the Lilies is crowned: honorable and calm. The card below has its morals stepped on."
+  },
+  31: {
+    faces: "right",
+    rule: "The Sun makes the card after it (to its right) bigger, and clears any Clouds it touches."
+  },
+  32: {
+    sides: ["lit", "shadowed"],
+    rule: "The card on the lit left side is seen and recognized; the card on the shadowed right side is hidden or emotional."
+  },
+  33: {
+    sides: ["bow", "teeth"],
+    vertical: true,
+    rule: "Key says yes to the card on its left; what follows on its right is certain. A card above the Key gains importance; Key above the significator is help from above."
+  },
+  34: {
+    faces: "right",
+    rule: "Money and flow move toward the card the Fish swims at and away from the card behind."
+  },
+  35: {
+    vertical: true,
+    rule: "The Anchor weighs down: a card below it sinks or is held fast; a card above is kept steady."
+  },
+  36: {
+    position: true,
+    vertical: true,
+    rule: "A card on the Cross's left is lessened; on its right, pushed and important. A card below is crushed or carried; a card above is the main source of pain."
+  }
+};
+
+// John's timing notes, shortened. speed = fast / steady / slow.
+const TIMING = {
+  1: {
+    speed: "fast",
+    t: "one day to within the week, rarely a month; Tuesday"
+  },
+  2: {
+    speed: "fast",
+    t: "two to four days, a week at most; small and brief"
+  },
+  3: {
+    speed: "steady",
+    t: "at least three months, rarely three weeks; within three years"
+  },
+  4: {
+    speed: "steady",
+    t: "within the current calendar month or quarter"
+  },
+  5: {
+    speed: "slow",
+    t: "five to twelve months; springtime"
+  },
+  6: {
+    speed: "slow",
+    t: "June or August to October (storm season)"
+  },
+  7: {
+    speed: "steady",
+    t: "within two months; delays of a week to two months"
+  },
+  8: {
+    speed: "slow",
+    t: "eight weeks to eight months; August"
+  },
+  9: {
+    speed: "steady",
+    t: "nine weeks; spring"
+  },
+  10: {
+    speed: "fast",
+    t: "ten days to two months; autumn, October"
+  },
+  11: {
+    speed: "steady",
+    t: "eleven days to three months; doubles the time; Monday"
+  },
+  12: {
+    speed: "fast",
+    t: "a few days to two weeks, or two to three months; doubles the time"
+  },
+  13: {
+    speed: "fast",
+    t: "within twelve hours, or thirteen days"
+  },
+  14: {
+    speed: "steady",
+    t: "two to fourteen weeks; the timing is off"
+  },
+  15: {
+    speed: "slow",
+    t: "fifteen weeks minimum, fifteen months; November"
+  },
+  16: {
+    speed: "fast",
+    t: "two to three weeks; nighttime; Thursday; speeds up nearby cards"
+  },
+  17: {
+    speed: "fast",
+    t: "the next one; look to the card it faces"
+  },
+  18: {
+    speed: "slow",
+    t: "eighteen days, often four to eighteen months"
+  },
+  19: {
+    speed: "slow",
+    t: "one year or more, twelve to eighteen months; think in years; slows nearby cards"
+  },
+  20: {
+    speed: "steady",
+    t: "one week to three months; noon"
+  },
+  21: {
+    speed: "slow",
+    t: "three months to a year"
+  },
+  22: {
+    speed: "steady",
+    t: "two to eight weeks; December"
+  },
+  23: {
+    speed: "fast",
+    t: "hours to a day, within a week"
+  },
+  24: {
+    speed: "fast",
+    t: "two to four days; Saturday"
+  },
+  25: {
+    speed: "steady",
+    t: "twenty-five days, around six months"
+  },
+  26: {
+    speed: "slow",
+    t: "twenty-seven days, around six months"
+  },
+  27: {
+    speed: "fast",
+    t: "the same day to seven days"
+  },
+  28: {
+    speed: "steady",
+    t: "about six months; spring"
+  },
+  29: {
+    speed: "steady",
+    t: "about six months; autumn"
+  },
+  30: {
+    speed: "slow",
+    t: "winter; Wednesday"
+  },
+  31: {
+    speed: "steady",
+    t: "thirty-one days, a year; morning, noon, summer; Sunday"
+  },
+  32: {
+    speed: "fast",
+    t: "within a lunar month; evening"
+  },
+  33: {
+    speed: "slow",
+    t: "around eight months; strengthens the timing of nearby cards"
+  },
+  34: {
+    speed: "slow",
+    t: "thirty-four days to eight months; slows nearby cards; Friday"
+  },
+  35: {
+    speed: "slow",
+    t: "three to five months"
+  },
+  36: {
+    speed: "fast",
+    t: "the present, soon, three weeks; midwinter; Friday"
+  }
+};
+
+// Grid geometry for each layout: returns {left, right, above, below} card objects (or null).
+function layoutNeighbors(cards) {
+  const n = cards.length;
+  const cols = n === 36 ? 8 : n === 9 ? 3 : n;
+  const gridCount = n === 36 ? 32 : n;
+  return cards.map((c, i) => {
+    if (n === 36 && i >= 32) {
+      return {
+        left: i > 32 ? cards[i - 1] : null,
+        right: i < 35 ? cards[i + 1] : null,
+        above: null,
+        below: null,
+        row: [32, 33, 34, 35],
+        rowPos: i - 32
+      };
+    }
+    const r = Math.floor(i / cols),
+      col = i % cols;
+    const at = (rr, cc) => {
+      if (cc < 0 || cc >= cols || rr < 0) return null;
+      const j = rr * cols + cc;
+      return j < gridCount ? cards[j] : null;
+    };
+    const rowIdx = Array.from({
+      length: cols
+    }, (_, k) => r * cols + k).filter(k => k < gridCount);
+    return {
+      left: at(r, col - 1),
+      right: at(r, col + 1),
+      above: at(r - 1, col),
+      below: n === cols ? null : at(r + 1, col),
+      row: rowIdx,
+      rowPos: col
+    };
+  });
+}
+
+// Facts about which way the drawn figures face and what touches each side, for the reading engine.
+function buildDirectionFacts(cards, label) {
+  const nb = layoutNeighbors(cards);
+  const isLine = cards.length !== 9 && cards.length !== 36;
+  const nm = c => c ? label(c) : null;
+  const lines = [];
+  cards.forEach((c, i) => {
+    const d = DIRECTION[c.id];
+    if (!d) return;
+    const {
+      left,
+      right,
+      above,
+      below
+    } = nb[i];
+    const bits = [];
+    if (d.faces) {
+      const ahead = d.faces === "right" ? right : left;
+      const behind = d.faces === "right" ? left : right;
+      bits.push(`faces ${d.faces}`);
+      bits.push(ahead ? `facing ${nm(ahead)}` : "nothing in front of it (it faces off the edge of the layout)");
+      if (behind) bits.push(`${nm(behind)} behind it`);
+    } else if (d.sides) {
+      if (left) bits.push(`${nm(left)} on its ${d.sides[0]} left side`);
+      if (right) bits.push(`${nm(right)} on its ${d.sides[1]} right side`);
+    } else {
+      if (left) bits.push(`${nm(left)} to its left`);
+      if (right) bits.push(`${nm(right)} to its right`);
+    }
+    if (!isLine && (d.vertical || d.faces || d.sides)) {
+      if (above) bits.push(`${nm(above)} above`);
+      if (below) bits.push(`${nm(below)} below`);
+    }
+    lines.push(`- ${nm(c)}: ${bits.join("; ") || "nothing touching it on the sides that matter"}. ${d.rule}`);
+  });
+  // Man and Woman: do they face each other or turn their backs?
+  const mi = cards.findIndex(c => c.id === 28),
+    wi = cards.findIndex(c => c.id === 29);
+  if (mi !== -1 && wi !== -1) {
+    const sameRow = nb[mi].row.includes(wi);
+    if (sameRow) {
+      lines.push(mi < wi ? `- Man and Woman are in the same line and face each other (the Man looks right toward the Woman, the Woman looks left toward the Man).` : `- Man and Woman are in the same line with their backs to each other (each looks away from the other).`);
+    } else {
+      lines.push(`- Man and Woman are not in the same row, so they neither face each other nor turn their backs.`);
+    }
+  }
+  return lines;
+}
+
+// Timing facts for the drawn cards only, from John's timing notes.
+function buildTimingFacts(cards, label) {
+  const nb = layoutNeighbors(cards);
+  const lines = cards.map(c => `- ${label(c)}: ${TIMING[c.id].speed}, ${TIMING[c.id].t}.`);
+  const count = {
+    fast: 0,
+    steady: 0,
+    slow: 0
+  };
+  cards.forEach(c => count[TIMING[c.id].speed]++);
+  lines.push(`- Speed count in this draw: ${count.fast} fast, ${count.steady} steady, ${count.slow} slow.`);
+  const touching = i => {
+    const {
+      left,
+      right,
+      above,
+      below
+    } = nb[i];
+    return [left, right, above, below].filter(Boolean).map(label);
+  };
+  cards.forEach((c, i) => {
+    const t = touching(i);
+    if (!t.length) return;
+    const list = t.join(", ");
+    if (c.id === 16) lines.push(`- Stars speed up the timing of the cards they touch: ${list}.`);
+    if (c.id === 19) lines.push(`- Tower slows the cards it touches: ${list}.`);
+    if (c.id === 34) lines.push(`- Fish slows the cards it touches: ${list}.`);
+    if (c.id === 33) lines.push(`- Key strengthens the timing of the cards it touches: ${list}.`);
+    if (c.id === 12 || c.id === 11) lines.push(`- ${c.name} doubles the time of the cards it touches: ${list}.`);
+    if (c.id === 17) {
+      const faced = nb[i].right;
+      lines.push(`- Stork takes its timing from the card it faces: ${faced ? label(faced) : "none (it faces off the edge)"}.`);
+    }
+  });
+  return lines;
+}
+
+// Card pictures: flat drawings on a cream face. Each figure faces the way the
+// directionality notes say (see DIRECTION below), so the picture and the reading agree.
+const ART = {
+  ink: "#3b3222",
+  brown: "#8b5a2b",
+  dbrown: "#6b4226",
+  green: "#3a8a3a",
+  dgreen: "#2f6b2f",
+  lgreen: "#7cb342",
+  blue: "#3d7ab8",
+  lblue: "#9cc3e6",
+  navy: "#2c3e70",
+  skin: "#e0b48a",
+  red: "#c0392b",
+  pink: "#e57373",
+  gold: "#d4a017",
+  yellow: "#f2c94c",
+  grey: "#8a8f98",
+  dgrey: "#4a4f57",
+  lgrey: "#c9ccd1",
+  sail: "#f0e6d0",
+  white: "#ffffff"
+};
 function CardArt({
   id,
   size = 54
 }) {
-  const s = "#e8d5ff",
-    g = "#f0dfa0",
-    w = 1.8,
-    wt = 1.2;
-  const p = {
-    stroke: s,
-    strokeWidth: w,
+  const C = ART;
+  const o = {
+    stroke: C.ink,
+    strokeWidth: 1.6,
+    strokeLinejoin: "round",
+    strokeLinecap: "round"
+  };
+  const ln = {
+    stroke: C.ink,
+    strokeWidth: 1.6,
     fill: "none",
     strokeLinecap: "round",
     strokeLinejoin: "round"
   };
-  const pt = {
-    stroke: s,
-    strokeWidth: wt,
-    fill: "none",
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
+  const star = (cx, cy, r, fill) => {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rr = i % 2 === 0 ? r : r * 0.45;
+      pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`);
+    }
+    return /*#__PURE__*/React.createElement("polygon", {
+      points: pts.join(" "),
+      fill: fill,
+      ...o,
+      strokeWidth: 1.1
+    });
   };
-  const pf = {
-    stroke: s,
-    strokeWidth: w,
-    fill: s,
-    fillOpacity: 0.18,
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  };
-  const gp = {
-    stroke: g,
-    strokeWidth: wt,
-    fill: "none",
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  };
-  const gf = {
-    stroke: g,
-    strokeWidth: wt,
-    fill: g,
-    fillOpacity: 0.25,
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  };
+  const heartPath = (cx, cy, s) => `M${cx},${cy + 9 * s} C${cx - 14 * s},${cy - 1 * s} ${cx - 9 * s},${cy - 12 * s} ${cx},${cy - 5 * s} C${cx + 9 * s},${cy - 12 * s} ${cx + 14 * s},${cy - 1 * s} ${cx},${cy + 9 * s} Z`;
   const svgs = {
-    1:
-    /*#__PURE__*/
-    // Rider
-    React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
-      cx: "32",
-      cy: "37",
-      rx: "13",
-      ry: "8",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M42,30 Q48,25 46,20 Q44,16 40,18 Q38,20 40,25 L42,30",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M40,18 Q42,13 40,11",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "24",
-      y1: "44",
-      x2: "22",
-      y2: "52",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "29",
-      y1: "45",
-      x2: "28",
-      y2: "52",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "36",
-      y1: "45",
-      x2: "36",
-      y2: "52",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "41",
-      y1: "43",
-      x2: "43",
-      y2: "51",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M20,34 Q12,30 14,22 Q16,17 20,20",
-      ...p
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "35",
-      cy: "23",
-      r: "3.5",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M35,26 L33,34",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M31,27 L39,29",
-      ...p
-    })),
-    2:
-    /*#__PURE__*/
-    // Clover
-    React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "22",
-      r: "8",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "22",
-      cy: "30",
-      r: "8",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "38",
-      cy: "30",
-      r: "8",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "38",
-      r: "8",
-      ...pf
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "44",
-      x2: "30",
-      y2: "53",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M24,53 Q30,49 36,53",
-      ...p
-    })),
-    3:
-    /*#__PURE__*/
-    // Ship
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M12,40 Q30,52 48,40 L44,34 L16,34 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "10",
-      x2: "30",
-      y2: "34",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,12 L44,32 L30,32 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,15 L18,29 L30,29 Z",
-      ...pt
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,10 L36,13 L30,16",
-      ...gf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M8,46 Q14,42 20,46 Q26,50 32,46 Q38,42 44,46 Q50,50 56,46",
-      ...pt
-    })),
-    4:
-    /*#__PURE__*/
-    // House
-    React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
-      x: "13",
-      y: "30",
-      width: "34",
-      height: "24",
-      ...pf
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "8,30 30,10 52,30",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M23,54 L23,42 Q23,38 30,38 Q37,38 37,42 L37,54",
-      ...p
-    }), /*#__PURE__*/React.createElement("rect", {
-      x: "15",
-      y: "34",
-      width: "8",
-      height: "8",
-      ...pt
-    }), /*#__PURE__*/React.createElement("rect", {
-      x: "37",
-      y: "34",
-      width: "8",
-      height: "8",
-      ...pt
-    }), /*#__PURE__*/React.createElement("rect", {
-      x: "36",
-      y: "13",
-      width: "5",
-      height: "9",
-      ...pf
-    })),
-    5:
-    /*#__PURE__*/
-    // Tree
-    React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
-      x: "26",
-      y: "38",
-      width: "8",
-      height: "16",
-      rx: "2",
-      ...pf
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "30",
-      rx: "17",
-      ry: "13",
-      ...pf
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "21",
-      rx: "13",
-      ry: "9",
-      ...pf
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "14",
-      rx: "8",
-      ry: "6",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M26,54 Q22,57 18,55",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M34,54 Q38,57 42,55",
-      ...p
-    })),
-    6:
-    /*#__PURE__*/
-    // Clouds
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M7,40 Q7,28 16,28 Q18,19 28,22 Q30,13 40,16 Q48,16 48,25 Q54,25 54,33 Q54,40 47,40 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M9,34 Q9,24 18,24 Q20,17 28,20 Q30,26 24,28 Q28,31 26,35 Q17,37 9,34 Z",
-      ...gf
-    })),
-    7:
-    /*#__PURE__*/
-    // Snake
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M30,54 Q44,50 44,40 Q44,28 30,28 Q16,28 16,18 Q16,11 26,9 Q34,9 36,15",
-      strokeWidth: 3,
-      stroke: s,
-      fill: "none",
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "38",
-      cy: "17",
-      rx: "6",
-      ry: "4",
-      transform: "rotate(-20,38,17)",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M43,15 L49,11 M43,15 L49,17",
-      stroke: g,
-      strokeWidth: 1.2,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "39",
-      cy: "15",
-      r: "1.2",
-      fill: g
-    })),
-    8:
-    /*#__PURE__*/
-    // Coffin
-    React.createElement("g", null, /*#__PURE__*/React.createElement("polygon", {
-      points: "22,8 38,8 44,18 44,52 16,52 16,18",
-      ...pf
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "22",
-      x2: "30",
-      y2: "44",
-      stroke: g,
-      strokeWidth: 1.5,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "22",
-      y1: "32",
-      x2: "38",
-      y2: "32",
-      stroke: g,
-      strokeWidth: 1.5,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M24,16 Q30,12 36,16",
-      ...pt
-    })),
-    9:
-    /*#__PURE__*/
-    // Bouquet
-    React.createElement("g", null, [[30, 14], [20, 18], [40, 19], [16, 27], [44, 26]].map(([x, y], i) => /*#__PURE__*/React.createElement("g", {
-      key: i
-    }, /*#__PURE__*/React.createElement("circle", {
-      cx: x,
-      cy: y,
-      r: "5",
-      ...pf
-    }), [0, 60, 120, 180, 240, 300].map((d, j) => /*#__PURE__*/React.createElement("circle", {
-      key: j,
-      cx: x + 5 * Math.cos(d * Math.PI / 180),
-      cy: y + 5 * Math.sin(d * Math.PI / 180),
-      r: "2.2",
-      ...pt
-    })))), /*#__PURE__*/React.createElement("path", {
-      d: "M24,32 Q28,42 30,52",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M36,30 Q32,42 30,52",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M24,46 Q30,42 36,46 Q30,50 24,46",
-      ...gf
-    })),
-    10:
-    /*#__PURE__*/
-    // Scythe
-    React.createElement("g", null, /*#__PURE__*/React.createElement("line", {
-      x1: "38",
-      y1: "8",
-      x2: "24",
-      y2: "54",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M38,8 Q54,10 52,24 Q50,34 36,32",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M40,10 Q54,14 50,28",
-      stroke: g,
-      strokeWidth: 1,
-      fill: "none",
-      strokeLinecap: "round"
-    })),
-    11:
-    /*#__PURE__*/
-    // Whip
-    React.createElement("g", null, /*#__PURE__*/React.createElement("line", {
-      x1: "12",
-      y1: "46",
-      x2: "28",
-      y2: "30",
-      strokeWidth: 3,
-      stroke: s,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "14",
-      y1: "44",
-      x2: "18",
-      y2: "40",
-      ...pt
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "18",
-      y1: "40",
-      x2: "22",
-      y2: "36",
-      ...pt
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M28,30 Q38,18 42,24 Q46,30 38,36 Q32,40 36,46 Q40,52 48,50",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "48",
-      y1: "50",
-      x2: "52",
-      y2: "52",
-      ...p
-    })),
-    12:
-    /*#__PURE__*/
-    // Birds
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M9,24 Q18,17 26,24",
-      ...p
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "17",
-      cy: "26",
-      rx: "6",
-      ry: "4",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "22",
-      cy: "24",
-      r: "3.5",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M24,24 L28,22",
-      stroke: g,
-      strokeWidth: 1.2,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M34,34 Q43,27 51,34",
-      ...p
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "42",
-      cy: "36",
-      rx: "6",
-      ry: "4",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "47",
-      cy: "34",
-      r: "3.5",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M49,34 L53,32",
-      stroke: g,
-      strokeWidth: 1.2,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M26,18 Q30,13 34,18 Q34,22 30,22 L28,26 L30,22 Q26,22 26,18",
-      ...pt
-    })),
-    13:
-    /*#__PURE__*/
-    // Child
-    React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "15",
-      r: "7",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M22,23 Q22,34 30,34 Q38,34 38,23 Q35,21 30,21 Q25,21 22,23 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M22,25 Q16,27 14,33",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M38,25 Q44,27 46,33",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "25",
-      y1: "34",
-      x2: "22",
-      y2: "48",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "35",
-      y1: "34",
-      x2: "38",
-      y2: "48",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M20,48 Q22,52 26,50",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M40,48 Q38,52 34,50",
-      ...p
-    })),
-    14:
-    /*#__PURE__*/
-    // Fox
-    React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "38",
-      rx: "16",
+    // 1 Rider: horse and rider heading right
+    1: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
+      cx: "46",
+      cy: "58",
+      rx: "22",
       ry: "11",
-      ...pf
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "40",
-      cy: "24",
-      rx: "10",
-      ry: "8",
-      ...pf
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "34,18 32,9 40,15",
-      ...pf
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "44,18 48,9 42,15",
-      ...pf
+      fill: C.brown,
+      ...o
     }), /*#__PURE__*/React.createElement("path", {
-      d: "M46,26 Q50,28 48,32 Q44,34 40,30",
-      ...p
+      d: "M62,52 L72,34 L80,32 L84,38 L76,42 L70,56 Z",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M70,34 L68,27 L74,32",
+      fill: C.dbrown,
+      ...o
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "43",
-      cy: "22",
-      r: "1.5",
-      fill: g
+      cx: "79",
+      cy: "35",
+      r: "1.2",
+      fill: C.ink
     }), /*#__PURE__*/React.createElement("path", {
-      d: "M14,36 Q6,30 8,21 Q10,15 16,19 Q18,25 14,30",
-      ...pf
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "12",
-      cy: "19",
-      rx: "4",
-      ry: "3",
-      ...gf
+      d: "M26,54 C18,56 16,64 20,70",
+      ...ln,
+      stroke: C.dbrown,
+      strokeWidth: 3
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M32,66 L30,84 M40,68 L41,84 M54,68 L56,84 M62,64 L66,82",
+      ...ln,
+      strokeWidth: 3.2,
+      stroke: C.dbrown
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M46,48 L44,36 L52,34 L54,48 Z",
+      fill: C.red,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "48",
+      cy: "29",
+      r: "5",
+      fill: C.skin,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M43,26 L53,26 L51,21 L45,21 Z",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M52,40 L64,44",
+      ...ln
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M46,48 L50,58",
+      ...ln,
+      strokeWidth: 2.4,
+      stroke: C.navy
     })),
-    15:
-    /*#__PURE__*/
-    // Bear
-    React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "38",
-      rx: "18",
-      ry: "14",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "20",
-      r: "12",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "20",
-      cy: "12",
-      r: "5",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "40",
-      cy: "12",
-      r: "5",
-      ...pf
+    // 2 Clover: lucky leaves on the left, thorns on the right side
+    2: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M50,52 C50,66 46,78 40,88",
+      ...ln,
+      stroke: C.dgreen,
+      strokeWidth: 3
+    }), /*#__PURE__*/React.createElement("path", {
+      d: heartPath(50, 38, 1.1),
+      fill: C.green,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: heartPath(50, 38, 1.1),
+      fill: C.green,
+      ...o,
+      transform: "rotate(90 50 50)"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: heartPath(50, 38, 1.1),
+      fill: C.lgreen,
+      ...o,
+      transform: "rotate(180 50 50)"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: heartPath(50, 38, 1.1),
+      fill: C.green,
+      ...o,
+      transform: "rotate(270 50 50)"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M74,78 L86,66 M78,74 L76,70 M82,70 L86,72 M80,72 L84,76",
+      ...ln,
+      stroke: C.dbrown,
+      strokeWidth: 1.8
+    })),
+    // 3 Ship: sailing right
+    3: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M10,82 Q30,76 50,82 T90,82",
+      ...ln,
+      stroke: C.blue,
+      strokeWidth: 2.4
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M18,62 L84,62 L74,76 L26,76 Z",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M48,62 L48,16",
+      ...ln,
+      strokeWidth: 2.4
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M48,20 L48,56 L22,56 Z",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,22 L50,56 L74,56 Z",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M48,16 L60,19 L48,22 Z",
+      fill: C.red,
+      ...o
+    })),
+    // 4 House
+    4: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+      x: "24",
+      y: "46",
+      width: "52",
+      height: "38",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M18,48 L50,20 L82,48 Z",
+      fill: C.red,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "62",
+      y: "24",
+      width: "8",
+      height: "14",
+      fill: C.dgrey,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "44",
+      y: "62",
+      width: "12",
+      height: "22",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "30",
+      y: "54",
+      width: "10",
+      height: "10",
+      fill: C.lblue,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "60",
+      y: "54",
+      width: "10",
+      height: "10",
+      fill: C.lblue,
+      ...o
+    })),
+    // 5 Tree: lush on the left, withered on the right, roots below
+    5: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M50,40 C30,40 20,30 26,20 C30,10 46,8 50,14 Z",
+      fill: C.green,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,40 C36,48 18,44 18,34 C18,26 30,24 50,28 Z",
+      fill: C.lgreen,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,24 L66,12 M58,18 L60,8 M50,34 L76,26 M68,28 L78,18 M50,42 L70,44 M64,43 L72,50",
+      ...ln,
+      stroke: C.dbrown,
+      strokeWidth: 2
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "45",
+      y: "22",
+      width: "10",
+      height: "52",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M45,74 L34,86 M50,74 L50,88 M55,74 L66,86 M40,80 L30,82 M60,80 L70,82",
+      ...ln,
+      stroke: C.dbrown,
+      strokeWidth: 2.2
+    })),
+    // 6 Clouds: light on the left, dark on the right
+    6: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M14,58 C8,58 8,46 16,46 C16,36 30,34 34,42 C38,34 52,38 50,48 C56,48 56,58 50,58 Z",
+      fill: C.white,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M44,66 C36,66 36,52 46,52 C46,40 64,38 68,48 C74,38 90,44 86,56 C94,56 94,66 86,66 Z",
+      fill: C.dgrey,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M54,72 L52,80 M64,72 L62,82 M74,72 L72,80",
+      ...ln,
+      stroke: C.navy
+    })),
+    // 7 Snake: head on the left
+    7: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M80,86 C96,72 70,64 52,70 C30,76 26,58 46,52 C66,46 66,30 44,30 L30,30",
+      fill: "none",
+      stroke: C.ink,
+      strokeWidth: 10,
+      strokeLinecap: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M80,86 C96,72 70,64 52,70 C30,76 26,58 46,52 C66,46 66,30 44,30 L30,30",
+      fill: "none",
+      stroke: C.green,
+      strokeWidth: 7,
+      strokeLinecap: "round"
     }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "24",
-      rx: "6",
-      ry: "4",
-      ...gf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "22",
-      r: "1.8",
-      fill: g
+      cx: "26",
+      cy: "30",
+      rx: "9",
+      ry: "6",
+      fill: C.green,
+      ...o
     }), /*#__PURE__*/React.createElement("circle", {
       cx: "24",
-      cy: "18",
-      r: "1.5",
-      fill: g
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "36",
-      cy: "18",
-      r: "1.5",
-      fill: g
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "14",
-      cy: "49",
-      rx: "5",
-      ry: "3",
-      ...pf
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "46",
-      cy: "49",
-      rx: "5",
-      ry: "3",
-      ...pf
-    })),
-    16:
-    /*#__PURE__*/
-    // Stars
-    React.createElement("g", null, /*#__PURE__*/React.createElement("polygon", {
-      points: "30,10 32.5,22 44,22 34,29 38,41 30,33 22,41 26,29 16,22 27.5,22",
-      ...pf
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "12,20 13,24 17,24 14,26 15,30 12,28 9,30 10,26 7,24 11,24",
-      ...pt
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "48,14 49,18 53,18 50,20 51,24 48,22 45,24 46,20 43,18 47,18",
-      ...pt
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "48,40 49,44 53,44 50,46 51,50 48,48 45,50 46,46 43,44 47,44",
-      ...pt
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "26",
-      r: "3",
-      fill: g,
-      fillOpacity: 0.4,
-      stroke: g,
-      strokeWidth: 0.8
-    })),
-    17:
-    /*#__PURE__*/
-    // Stork
-    React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "26",
-      rx: "8",
-      ry: "10",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,16 Q32,10 36,8 Q40,6 42,10",
-      ...p
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "42",
-      cy: "10",
-      r: "4",
-      ...pf
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "45",
-      y1: "9",
-      x2: "54",
-      y2: "8",
-      stroke: g,
-      strokeWidth: 2,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M22,24 Q16,20 12,28 Q18,32 26,30",
-      ...pf
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "26",
-      y1: "36",
-      x2: "22",
-      y2: "50",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "34",
-      y1: "36",
-      x2: "38",
-      y2: "50",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M18,50 L22,50 L22,54",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M34,50 L38,50 L42,54",
-      ...p
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "52",
-      cy: "10",
-      r: "4",
-      ...gf
-    })),
-    18:
-    /*#__PURE__*/
-    // Dog
-    React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "40",
-      rx: "16",
-      ry: "10",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "44",
-      cy: "26",
-      r: "10",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M36,20 Q32,12 38,12 Q42,12 42,20",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M50,20 Q54,12 50,10 Q46,10 46,20",
-      ...pf
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "50",
-      cy: "30",
-      rx: "5",
-      ry: "3.5",
-      ...gf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "52",
       cy: "28",
-      r: "1.5",
-      fill: g
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "42",
-      cy: "24",
-      r: "1.5",
-      fill: g
+      r: "1.4",
+      fill: C.ink
     }), /*#__PURE__*/React.createElement("path", {
-      d: "M14,38 Q8,34 10,27 Q12,23 16,27",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "22",
-      y1: "50",
-      x2: "20",
-      y2: "55",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "50",
-      x2: "30",
-      y2: "55",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "38",
-      y1: "50",
-      x2: "38",
-      y2: "55",
-      ...p
+      d: "M17,31 L10,31 M10,31 L7,29 M10,31 L7,33",
+      ...ln,
+      stroke: C.red,
+      strokeWidth: 1.4
     })),
-    19:
-    /*#__PURE__*/
-    // Tower
-    React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
-      x: "18",
-      y: "20",
-      width: "24",
-      height: "36",
-      ...pf
+    // 8 Coffin: pall and candle on the left (what has ended), bare on the right
+    8: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M38,14 L62,14 L70,30 L62,88 L38,88 L30,30 Z",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M38,14 L50,14 L50,88 L38,88 L30,30 Z",
+      fill: C.ink,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M40,40 L48,40 M44,34 L44,52",
+      ...ln,
+      stroke: C.white,
+      strokeWidth: 2
     }), /*#__PURE__*/React.createElement("rect", {
       x: "16",
-      y: "14",
+      y: "48",
       width: "6",
-      height: "8",
-      ...pf
-    }), /*#__PURE__*/React.createElement("rect", {
-      x: "24",
-      y: "12",
-      width: "6",
-      height: "10",
-      ...pf
-    }), /*#__PURE__*/React.createElement("rect", {
-      x: "34",
-      y: "12",
-      width: "6",
-      height: "10",
-      ...pf
-    }), /*#__PURE__*/React.createElement("rect", {
-      x: "42",
-      y: "14",
-      width: "6",
-      height: "8",
-      ...pf
+      height: "30",
+      fill: C.sail,
+      ...o
     }), /*#__PURE__*/React.createElement("path", {
-      d: "M24,56 L24,44 Q24,38 30,38 Q36,38 36,44 L36,56",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M26,28 L26,24 Q26,22 30,22 Q34,22 34,24 L34,28",
-      ...pt
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "8",
-      x2: "30",
-      y2: "14",
-      ...p
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "30,8 38,11 30,14",
-      ...gf
+      d: "M19,48 C15,42 19,38 19,36 C21,40 23,42 19,48 Z",
+      fill: C.yellow,
+      ...o,
+      strokeWidth: 1
     })),
-    20:
-    /*#__PURE__*/
-    // Garden
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M14,50 L14,28 Q14,14 30,14 Q46,14 46,28 L46,50",
-      ...pf
+    // 9 Bouquet
+    9: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M44,58 L50,88 L56,58",
+      fill: C.green,
+      ...o
     }), /*#__PURE__*/React.createElement("path", {
-      d: "M22,50 L22,32 Q22,24 30,24 Q38,24 38,32 L38,50",
-      ...gp
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "26",
-      y1: "32",
-      x2: "26",
-      y2: "50",
-      ...pt
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "30",
-      x2: "30",
-      y2: "50",
-      ...pt
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "34",
-      y1: "32",
-      x2: "34",
-      y2: "50",
-      ...pt
+      d: "M42,70 L58,70 L56,76 L44,76 Z",
+      fill: C.blue,
+      ...o
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "14",
-      cy: "18",
-      r: "4",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "46",
-      cy: "18",
-      r: "4",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M6,42 Q10,36 14,42",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M46,42 Q50,36 54,42",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "22",
-      y1: "54",
-      x2: "38",
-      y2: "54",
-      ...p
-    })),
-    21:
-    /*#__PURE__*/
-    // Mountain
-    React.createElement("g", null, /*#__PURE__*/React.createElement("polygon", {
-      points: "30,8 54,52 6,52",
-      ...pf
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "30,8 38,26 22,26",
-      stroke: g,
-      strokeWidth: 1.2,
-      fill: g,
-      fillOpacity: 0.2,
-      strokeLinecap: "round",
-      strokeLinejoin: "round"
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "46,22 56,46 36,46",
-      ...pf
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "4",
-      y1: "54",
-      x2: "56",
-      y2: "54",
-      ...pt
-    })),
-    22:
-    /*#__PURE__*/
-    // Crossroads
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M26,54 L26,36 Q26,28 30,26 Q34,28 34,36 L34,54",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M26,36 Q20,28 10,22",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M34,36 Q40,28 50,22",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "26",
-      x2: "30",
-      y2: "14",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "22",
-      y1: "18",
-      x2: "38",
-      y2: "18",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M22,18 L26,14 M22,18 L26,22",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M38,18 L34,14 M38,18 L34,22",
-      ...p
-    })),
-    23:
-    /*#__PURE__*/
-    // Mice
-    React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
-      cx: "22",
-      cy: "34",
-      rx: "10",
-      ry: "7",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "28",
-      cy: "26",
-      r: "6",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M22,20 Q24,15 28,18",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M22,20 Q20,15 24,13",
-      ...pt
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "29",
-      x2: "38",
-      y2: "32",
-      stroke: g,
-      strokeWidth: 1,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "24",
-      r: "1.2",
-      fill: g
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "12",
-      y1: "38",
-      x2: "6",
-      y2: "44",
-      ...p
-    }), /*#__PURE__*/React.createElement("ellipse", {
-      cx: "40",
-      cy: "44",
-      rx: "10",
-      ry: "7",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "34",
-      cy: "36",
-      r: "6",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M38,30 Q36,25 32,28",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M38,30 Q40,25 36,23",
-      ...pt
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "32",
-      y1: "39",
-      x2: "24",
-      y2: "42",
-      stroke: g,
-      strokeWidth: 1,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "32",
-      cy: "34",
-      r: "1.2",
-      fill: g
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "50",
-      y1: "48",
-      x2: "56",
-      y2: "54",
-      ...p
-    })),
-    24:
-    /*#__PURE__*/
-    // Heart
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M30,50 Q10,36 10,22 Q10,10 20,10 Q26,10 30,16 Q34,10 40,10 Q50,10 50,22 Q50,36 30,50 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M18,16 Q16,22 20,28",
-      stroke: g,
-      strokeWidth: 1.2,
-      fill: "none",
-      strokeLinecap: "round"
-    })),
-    25:
-    /*#__PURE__*/
-    // Ring
-    React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "34",
-      r: "17",
-      strokeWidth: 4.5,
-      stroke: s,
-      fill: "none"
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "34",
-      r: "17",
-      strokeWidth: 2,
-      stroke: g,
-      fill: g,
-      fillOpacity: 0.08
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "30,8 36,16 30,24 24,16",
-      ...pf
-    }), /*#__PURE__*/React.createElement("polygon", {
-      points: "30,8 36,16 30,24 24,16",
-      stroke: g,
-      strokeWidth: 1,
-      fill: g,
-      fillOpacity: 0.3
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "8",
-      x2: "30",
-      y2: "24",
-      stroke: g,
-      strokeWidth: 0.8
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "24",
-      y1: "16",
-      x2: "36",
-      y2: "16",
-      stroke: g,
-      strokeWidth: 0.8
-    })),
-    26:
-    /*#__PURE__*/
-    // Book
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M32,10 L48,10 L48,52 L32,52 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M12,10 L32,10 L32,52 L12,52 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("rect", {
-      x: "28",
-      y: "10",
-      width: "4",
-      height: "42",
-      fill: s,
-      fillOpacity: 0.35,
-      stroke: s,
-      strokeWidth: 0.5
-    }), [18, 24, 30, 36, 42].map(y => /*#__PURE__*/React.createElement("line", {
-      key: y,
-      x1: "16",
-      y1: y,
-      x2: "28",
-      y2: y,
-      ...pt
-    })), /*#__PURE__*/React.createElement("circle", {
-      cx: "40",
-      cy: "32",
-      r: "4",
-      ...gf
-    })),
-    27:
-    /*#__PURE__*/
-    // Letter
-    React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
-      x: "8",
-      y: "16",
-      width: "44",
-      height: "32",
-      rx: "2",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M8,16 L30,34 L52,16",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M8,48 L20,34",
-      ...pt
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M52,48 L40,34",
-      ...pt
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "38",
-      r: "4",
-      ...gf
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "34",
-      x2: "30",
-      y2: "42",
-      stroke: g,
-      strokeWidth: 0.8
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "26",
-      y1: "38",
-      x2: "34",
-      y2: "38",
-      stroke: g,
-      strokeWidth: 0.8
-    })),
-    28:
-    /*#__PURE__*/
-    // Man — the querent: a ring with a center point, "you are here"
-    React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "32",
-      r: "19",
-      ...pf
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "32",
+      cx: "38",
+      cy: "40",
       r: "10",
-      ...p
+      fill: C.pink,
+      ...o
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "32",
+      cx: "62",
+      cy: "40",
+      r: "10",
+      fill: C.yellow,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "28",
+      r: "10",
+      fill: C.red,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "50",
+      r: "10",
+      fill: C.lblue,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "38",
+      cy: "40",
       r: "3",
-      stroke: g,
-      strokeWidth: 1.2,
-      fill: g,
-      fillOpacity: 0.5
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,8 L30,13",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,51 L30,56",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M6,32 L11,32",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M49,32 L54,32",
-      ...p
-    })),
-    29:
-    /*#__PURE__*/
-    // Woman — the counterpart: a diamond, "the other"
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M30,8 L52,32 L30,56 L8,32 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,19 L41,32 L30,45 L19,32 Z",
-      ...p
+      fill: C.yellow
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "32",
-      r: "2.5",
-      stroke: g,
-      strokeWidth: 1.2,
-      fill: g,
-      fillOpacity: 0.5
-    })),
-    30:
-    /*#__PURE__*/
-    // Lilies
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M30,56 Q28,46 28,36 Q28,24 30,10",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M28,42 Q18,38 16,46 Q20,50 28,44",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M28,40 Q38,36 40,44 Q36,48 28,42",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,10 Q36,14 34,22 Q30,18 26,22 Q24,14 30,10 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M28,24 Q22,22 20,16 Q24,18 28,24 Z",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M32,24 Q38,22 40,16 Q36,18 32,24 Z",
-      ...pf
+      cx: "62",
+      cy: "40",
+      r: "3",
+      fill: C.brown
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "18",
-      r: "2",
-      fill: g,
-      fillOpacity: 0.5
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "22",
-      y1: "20",
-      x2: "30",
-      y2: "22",
-      stroke: g,
-      strokeWidth: 0.8
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "38",
-      y1: "20",
-      x2: "30",
-      y2: "22",
-      stroke: g,
-      strokeWidth: 0.8
+      cx: "50",
+      cy: "28",
+      r: "3",
+      fill: C.yellow
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "50",
+      r: "3",
+      fill: C.white
     })),
-    31:
-    /*#__PURE__*/
-    // Sun
-    React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
+    // 10 Scythe: handle up, blade at the bottom (it cuts the card below)
+    10: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M58,10 L46,74",
+      ...ln,
+      stroke: C.brown,
+      strokeWidth: 5
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M54,28 L64,32",
+      ...ln,
+      stroke: C.brown,
+      strokeWidth: 4
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M46,72 C30,74 18,82 14,90 C26,84 38,82 48,80 Z",
+      fill: C.lgrey,
+      ...o
+    })),
+    // 11 Whip: a birch rod, tips pointing right
+    11: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M14,78 L40,58",
+      ...ln,
+      stroke: C.brown,
+      strokeWidth: 6
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "40",
+      cy: "58",
+      r: "4",
+      fill: C.red,
+      ...o,
+      strokeWidth: 1.2
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M40,58 C56,46 70,34 88,22 M40,58 C58,50 74,44 90,38 M40,58 C56,40 66,26 76,12 M40,58 C60,56 76,54 90,54",
+      ...ln,
+      stroke: C.dbrown,
+      strokeWidth: 2
+    })),
+    // 12 Birds: a pair facing each other
+    12: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M12,70 L88,70",
+      ...ln,
+      stroke: C.brown,
+      strokeWidth: 3.5
+    }), /*#__PURE__*/React.createElement("ellipse", {
+      cx: "34",
+      cy: "56",
+      rx: "12",
+      ry: "9",
+      fill: C.blue,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "44",
+      cy: "46",
+      r: "6",
+      fill: C.blue,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,46 L55,48 L50,49 Z",
+      fill: C.gold,
+      ...o,
+      strokeWidth: 1
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M22,54 L12,50 L20,60 Z",
+      fill: C.navy,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "45",
+      cy: "45",
+      r: "1.2",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("ellipse", {
+      cx: "66",
+      cy: "56",
+      rx: "12",
+      ry: "9",
+      fill: C.blue,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "56",
+      cy: "46",
+      r: "6",
+      fill: C.blue,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,46 L45,48 L50,49 Z",
+      fill: C.gold,
+      ...o,
+      strokeWidth: 1
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M78,54 L88,50 L80,60 Z",
+      fill: C.navy,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "55",
+      cy: "45",
+      r: "1.2",
+      fill: C.ink
+    })),
+    // 13 Child: facing front
+    13: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
       cy: "30",
       r: "12",
-      ...pf
-    }), [0, 45, 90, 135, 180, 225, 270, 315].map((d, i) => /*#__PURE__*/React.createElement("line", {
-      key: i,
-      x1: 30 + 16 * Math.cos(d * Math.PI / 180),
-      y1: 30 + 16 * Math.sin(d * Math.PI / 180),
-      x2: 30 + 24 * Math.cos(d * Math.PI / 180),
-      y2: 30 + 24 * Math.sin(d * Math.PI / 180),
-      ...p
-    })), /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "30",
-      r: "7",
-      stroke: g,
-      strokeWidth: 1,
-      fill: g,
-      fillOpacity: 0.2
-    })),
-    32:
-    /*#__PURE__*/
-    // Moon
-    React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: "M44,12 Q52,20 52,34 Q52,48 40,54 Q26,56 16,46 Q24,46 30,40 Q40,28 44,12 Z",
-      ...pf
+      fill: C.skin,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M38,26 C40,14 60,14 62,26 C58,20 44,20 38,26 Z",
+      fill: C.yellow,
+      ...o
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "18",
-      cy: "22",
-      r: "2",
-      fill: g
+      cx: "45",
+      cy: "30",
+      r: "1.3",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "55",
+      cy: "30",
+      r: "1.3",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M46,35 Q50,38 54,35",
+      ...ln,
+      strokeWidth: 1.2
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M36,74 L42,46 L58,46 L64,74 Z",
+      fill: C.pink,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M42,50 L30,62 M58,50 L70,62",
+      ...ln,
+      stroke: C.skin,
+      strokeWidth: 4
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M44,74 L44,88 M56,74 L56,88",
+      ...ln,
+      strokeWidth: 4,
+      stroke: C.skin
+    })),
+    // 14 Fox: nose to the left, tail to the right
+    14: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
+      cx: "52",
+      cy: "62",
+      rx: "20",
+      ry: "11",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M70,58 C86,50 94,62 88,72 C82,78 74,70 70,66 Z",
+      fill: "#c8641e",
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M88,72 C86,76 82,76 80,74 L86,68 Z",
+      fill: C.white,
+      ...o,
+      strokeWidth: 1
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M38,56 L22,48 L12,54 L24,60 L34,64 Z",
+      fill: "#c8641e",
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M24,50 L22,40 L30,48 M30,48 L32,40 L36,52",
+      fill: "#c8641e",
+      ...o
     }), /*#__PURE__*/React.createElement("circle", {
       cx: "12",
+      cy: "54",
+      r: "1.6",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "24",
+      cy: "52",
+      r: "1.2",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M40,70 L38,84 M48,72 L48,84 M60,72 L62,84 M66,70 L70,82",
+      ...ln,
+      strokeWidth: 3,
+      stroke: C.dbrown
+    })),
+    // 15 Bear: facing left, paws on the ground
+    15: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
+      cx: "56",
+      cy: "58",
+      rx: "26",
+      ry: "18",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "30",
+      cy: "46",
+      r: "12",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "30",
+      cy: "35",
+      r: "4",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("ellipse", {
+      cx: "21",
+      cy: "50",
+      rx: "6",
+      ry: "4",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "17",
+      cy: "49",
+      r: "1.6",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "27",
+      cy: "43",
+      r: "1.3",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "34",
+      y: "70",
+      width: "9",
+      height: "16",
+      rx: "3",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "68",
+      y: "70",
+      width: "9",
+      height: "16",
+      rx: "3",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M30,86 L46,86 M64,86 L80,86",
+      ...ln,
+      strokeWidth: 2.5
+    })),
+    // 16 Stars
+    16: /*#__PURE__*/React.createElement("g", null, star(50, 34, 16, C.gold), star(24, 58, 9, C.yellow), star(76, 60, 9, C.yellow), star(36, 82, 6, C.yellow), star(66, 84, 6, C.yellow), star(22, 22, 5, C.yellow), star(80, 24, 5, C.yellow)),
+    // 17 Stork: facing right
+    17: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
+      cx: "44",
+      cy: "50",
+      rx: "18",
+      ry: "11",
+      fill: C.white,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M26,48 L14,46 L28,56 Z",
+      fill: C.ink,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M56,46 C62,36 60,26 64,20",
+      ...ln,
+      strokeWidth: 4,
+      stroke: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M56,46 C62,36 60,26 64,20",
+      ...ln,
+      strokeWidth: 2,
+      stroke: C.white
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "66",
+      cy: "19",
+      r: "5",
+      fill: C.white,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M70,18 L88,24 L70,22 Z",
+      fill: C.red,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "67",
+      cy: "18",
+      r: "1.1",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M44,60 L44,88 M44,74 L52,70 L52,60",
+      ...ln,
+      stroke: C.red,
+      strokeWidth: 2
+    })),
+    // 18 Dog: sitting, facing front
+    18: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M34,86 C30,64 36,52 50,52 C64,52 70,64 66,86 Z",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "36",
+      r: "14",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M37,30 C30,32 28,48 34,50 L40,36 Z",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M63,30 C70,32 72,48 66,50 L60,36 Z",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("ellipse", {
+      cx: "50",
+      cy: "44",
+      rx: "6",
+      ry: "5",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "41",
+      r: "2",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "44",
+      cy: "33",
+      r: "1.4",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "56",
+      cy: "33",
+      r: "1.4",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M40,58 L60,58",
+      ...ln,
+      stroke: C.red,
+      strokeWidth: 3
+    })),
+    // 19 Tower
+    19: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+      x: "38",
+      y: "26",
+      width: "24",
+      height: "62",
+      fill: C.lgrey,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M34,26 L66,26 L66,18 L60,18 L60,22 L53,22 L53,18 L47,18 L47,22 L40,22 L40,18 L34,18 Z",
+      fill: C.grey,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "46",
+      y: "36",
+      width: "8",
+      height: "10",
+      rx: "4",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "46",
+      y: "56",
+      width: "8",
+      height: "10",
+      rx: "4",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M44,88 L44,78 A6,6 0 0 1 56,78 L56,88",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,18 L50,8 L60,11 L50,14",
+      fill: C.red,
+      ...o
+    })),
+    // 20 Garden
+    20: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M40,88 L46,56 L54,56 L60,88 Z",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "22",
+      cy: "50",
+      r: "12",
+      fill: C.green,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "20",
+      y: "60",
+      width: "4",
+      height: "14",
+      fill: C.brown
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "78",
+      cy: "50",
+      r: "12",
+      fill: C.green,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "76",
+      y: "60",
+      width: "4",
+      height: "14",
+      fill: C.brown
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M42,42 L58,42 L56,50 L44,50 Z",
+      fill: C.lgrey,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,42 C50,32 44,30 42,34 M50,42 C50,32 56,30 58,34 M50,42 L50,28",
+      ...ln,
+      stroke: C.blue
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "14",
+      cy: "82",
+      r: "3",
+      fill: C.pink,
+      ...o,
+      strokeWidth: 1
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "26",
+      cy: "84",
+      r: "3",
+      fill: C.yellow,
+      ...o,
+      strokeWidth: 1
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "74",
+      cy: "84",
+      r: "3",
+      fill: C.pink,
+      ...o,
+      strokeWidth: 1
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "86",
+      cy: "82",
+      r: "3",
+      fill: C.yellow,
+      ...o,
+      strokeWidth: 1
+    })),
+    // 21 Mountain: the steeper, harder side on the right
+    21: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M8,84 L60,18 L70,40 L80,58 L92,84 Z",
+      fill: C.grey,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M60,18 L68,84 L92,84 L80,58 L70,40 Z",
+      fill: C.dgrey,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M60,18 L50,31 L56,29 L60,34 L64,28 Z",
+      fill: C.white,
+      ...o,
+      strokeWidth: 1.2
+    })),
+    // 22 Crossroads: the wide road branches right; the narrow left road has birds
+    22: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M42,90 L46,58 L54,58 L60,90 Z",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M46,58 L28,20 L34,20 L50,56 Z",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,58 L70,14 L86,18 L56,60 Z",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M18,30 q3,-3 6,0 q3,-3 6,0",
+      ...ln,
+      strokeWidth: 1.3
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M20,42 q3,-3 6,0 q3,-3 6,0",
+      ...ln,
+      strokeWidth: 1.3
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "14",
+      cy: "70",
+      r: "7",
+      fill: C.green,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "86",
+      cy: "72",
+      r: "7",
+      fill: C.green,
+      ...o
+    })),
+    // 23 Mice: heads to the left
+    23: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
+      cx: "54",
+      cy: "42",
+      rx: "16",
+      ry: "9",
+      fill: C.grey,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M40,40 L28,42 L40,47 Z",
+      fill: C.grey,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "42",
+      cy: "34",
+      r: "4",
+      fill: C.pink,
+      ...o,
+      strokeWidth: 1.1
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "33",
+      cy: "41",
+      r: "1.1",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M70,42 C80,40 84,32 90,32",
+      ...ln,
+      stroke: C.pink
+    }), /*#__PURE__*/React.createElement("ellipse", {
+      cx: "54",
+      cy: "70",
+      rx: "16",
+      ry: "9",
+      fill: C.lgrey,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M40,68 L28,70 L40,75 Z",
+      fill: C.lgrey,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "42",
+      cy: "62",
+      r: "4",
+      fill: C.pink,
+      ...o,
+      strokeWidth: 1.1
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "33",
+      cy: "69",
+      r: "1.1",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M70,70 C80,68 84,60 90,60",
+      ...ln,
+      stroke: C.pink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M12,84 L22,84 L18,78 Z",
+      fill: C.yellow,
+      ...o,
+      strokeWidth: 1
+    })),
+    // 24 Heart
+    24: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: heartPath(50, 50, 2.6),
+      fill: C.red,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M30,30 C36,22 44,24 46,30",
+      ...ln,
+      stroke: C.white,
+      strokeWidth: 2,
+      opacity: 0.6
+    })),
+    // 25 Ring
+    25: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "58",
+      r: "22",
+      fill: "none",
+      stroke: C.ink,
+      strokeWidth: 10
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "58",
+      r: "22",
+      fill: "none",
+      stroke: C.gold,
+      strokeWidth: 7
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M42,36 L50,24 L58,36 L50,42 Z",
+      fill: C.lblue,
+      ...o
+    })),
+    // 26 Book: spine (what is known) on the left, closed pages (what is secret) on the right
+    26: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M24,22 L74,22 L74,82 L24,82 Z",
+      fill: C.red,
+      ...o
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "24",
+      y: "22",
+      width: "10",
+      height: "60",
+      fill: "#8e2a1f",
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M74,26 L80,28 L80,86 L28,86 L24,82 L74,82 Z",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M76,34 L76,82 M78,32 L78,84",
+      ...ln,
+      strokeWidth: 0.8
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "44",
+      y: "40",
+      width: "20",
+      height: "12",
+      fill: C.gold,
+      ...o,
+      strokeWidth: 1.2
+    })),
+    // 27 Letter
+    27: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+      x: "16",
+      y: "30",
+      width: "68",
+      height: "44",
+      fill: C.sail,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M16,30 L50,56 L84,30",
+      ...ln
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M16,74 L40,52 M84,74 L60,52",
+      ...ln,
+      strokeWidth: 1.2
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "56",
+      r: "6",
+      fill: C.red,
+      ...o
+    })),
+    // 28 Man: facing right
+    28: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M38,16 L58,16 L58,8 L40,8 Z",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M34,17 L62,17",
+      ...ln,
+      strokeWidth: 2.4
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "48",
+      cy: "25",
+      r: "9",
+      fill: C.skin,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M57,24 L61,27 L56,28",
+      fill: C.skin,
+      ...o,
+      strokeWidth: 1.2
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "53",
+      cy: "23",
+      r: "1.3",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M36,64 L38,38 C40,34 56,34 58,38 L60,64 Z",
+      fill: C.navy,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M56,42 L70,52",
+      ...ln,
+      stroke: C.navy,
+      strokeWidth: 5
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M42,64 L42,86 M54,64 L54,86",
+      ...ln,
+      strokeWidth: 5,
+      stroke: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M42,86 L50,86 M54,86 L62,86",
+      ...ln,
+      strokeWidth: 3.5
+    })),
+    // 29 Woman: facing left
+    29: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+      cx: "52",
+      cy: "25",
+      r: "9",
+      fill: C.skin,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M54,16 C64,16 64,32 58,34 C62,26 58,20 52,18 Z",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "62",
+      cy: "22",
+      r: "4",
+      fill: C.brown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M43,24 L39,27 L44,28",
+      fill: C.skin,
+      ...o,
+      strokeWidth: 1.2
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "47",
+      cy: "23",
+      r: "1.3",
+      fill: C.ink
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M30,86 L42,38 C44,34 58,34 60,38 L70,86 Z",
+      fill: C.red,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M44,42 L30,52",
+      ...ln,
+      stroke: C.red,
+      strokeWidth: 5
+    })),
+    // 30 Lilies: blooms crowning the top
+    30: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M50,88 L50,36 M50,60 L34,40 M50,60 L66,40",
+      ...ln,
+      stroke: C.dgreen,
+      strokeWidth: 2.4
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M40,74 C30,70 28,62 30,58 C38,62 44,68 48,76 Z",
+      fill: C.green,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,20 L42,36 L50,32 L58,36 Z",
+      fill: C.white,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M34,26 L26,40 L34,37 L40,42 Z",
+      fill: C.white,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M66,26 L74,40 L66,37 L60,42 Z",
+      fill: C.white,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "28",
+      r: "1.5",
+      fill: C.gold
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "33",
       cy: "34",
       r: "1.5",
-      fill: g
+      fill: C.gold
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "22",
-      cy: "14",
+      cx: "67",
+      cy: "34",
       r: "1.5",
-      fill: g
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M10,18 L12,14 L14,18 L10,18",
-      stroke: g,
-      strokeWidth: 0.8,
-      fill: g,
-      fillOpacity: 0.5
+      fill: C.gold
     })),
-    33:
-    /*#__PURE__*/
-    // Key
-    React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
-      cx: "22",
-      cy: "22",
-      r: "12",
-      ...pf
+    // 31 Sun
+    31: /*#__PURE__*/React.createElement("g", null, Array.from({
+      length: 12
+    }, (_, i) => {
+      const a = i * Math.PI / 6;
+      return /*#__PURE__*/React.createElement("path", {
+        key: i,
+        d: `M${(50 + 24 * Math.cos(a)).toFixed(1)},${(50 + 24 * Math.sin(a)).toFixed(1)} L${(50 + 38 * Math.cos(a)).toFixed(1)},${(50 + 38 * Math.sin(a)).toFixed(1)}`,
+        ...ln,
+        stroke: C.gold,
+        strokeWidth: 4
+      });
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "22",
-      cy: "22",
-      r: "7",
-      stroke: g,
-      strokeWidth: 1.2,
-      fill: "none"
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "28",
-      x2: "50",
-      y2: "48",
-      strokeWidth: 3,
-      stroke: s,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "40",
-      y1: "38",
-      x2: "44",
-      y2: "34",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "44",
-      y1: "42",
-      x2: "48",
-      y2: "38",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "46",
-      y1: "46",
-      x2: "50",
-      y2: "42",
-      ...p
+      cx: "50",
+      cy: "50",
+      r: "19",
+      fill: C.yellow,
+      ...o
     })),
-    34:
-    /*#__PURE__*/
-    // Fish
-    React.createElement("g", null, /*#__PURE__*/React.createElement("ellipse", {
-      cx: "30",
-      cy: "30",
-      rx: "18",
-      ry: "12",
-      ...pf
+    // 32 Moon: lit side on the left, shadowed side on the right
+    32: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "50",
+      r: "28",
+      fill: C.navy,
+      ...o
     }), /*#__PURE__*/React.createElement("path", {
-      d: "M48,30 Q54,20 58,30 Q54,40 48,30 Z",
-      ...pf
+      d: "M50,22 A28,28 0 0 0 50,78 A18,28 0 0 1 50,22 Z",
+      fill: C.yellow,
+      ...o
+    }), star(80, 22, 4, C.yellow), star(84, 76, 3, C.yellow)),
+    // 33 Key: bow on the left, teeth on the right
+    33: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+      cx: "26",
+      cy: "50",
+      r: "13",
+      fill: C.gold,
+      ...o
     }), /*#__PURE__*/React.createElement("circle", {
-      cx: "17",
-      cy: "27",
-      r: "3",
-      ...p
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "17",
-      cy: "27",
-      r: "1.5",
-      fill: g
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M10,30 Q12,28 14,30",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M26,18 Q30,12 34,18",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M26,42 Q30,48 34,42",
-      ...pf
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M24,26 Q28,22 32,26",
-      ...pt
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M28,30 Q32,26 36,30",
-      ...pt
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "8",
-      cy: "24",
-      r: "2",
-      ...pt
-    }), /*#__PURE__*/React.createElement("circle", {
-      cx: "4",
-      cy: "18",
-      r: "3",
-      ...pt
-    })),
-    35:
-    /*#__PURE__*/
-    // Anchor
-    React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
-      cx: "30",
-      cy: "12",
+      cx: "26",
+      cy: "50",
       r: "5",
-      ...p
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "17",
-      x2: "30",
-      y2: "50",
-      strokeWidth: 2.5,
-      stroke: s,
-      strokeLinecap: "round"
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "16",
-      y1: "24",
-      x2: "44",
-      y2: "24",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,50 Q16,50 14,40",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,50 Q44,50 46,40",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M14,40 Q10,36 12,32",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M46,40 Q50,36 48,32",
-      ...p
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M30,12 Q36,8 38,12",
-      stroke: g,
-      strokeWidth: 1,
-      fill: "none"
-    })),
-    36:
-    /*#__PURE__*/
-    // Cross
-    React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
-      x: "24",
-      y: "8",
-      width: "12",
-      height: "48",
-      rx: "2",
-      ...pf
+      fill: ART.sail,
+      ...o
     }), /*#__PURE__*/React.createElement("rect", {
-      x: "10",
-      y: "18",
-      width: "40",
-      height: "12",
-      rx: "2",
-      ...pf
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "30",
-      y1: "8",
-      x2: "30",
-      y2: "56",
-      stroke: g,
-      strokeWidth: 0.8
-    }), /*#__PURE__*/React.createElement("line", {
-      x1: "10",
-      y1: "24",
-      x2: "50",
-      y2: "24",
-      stroke: g,
-      strokeWidth: 0.8
+      x: "38",
+      y: "46",
+      width: "48",
+      height: "8",
+      fill: C.gold,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M74,54 L74,66 L80,66 L80,54 M64,54 L64,62 L70,62 L70,54",
+      fill: C.gold,
+      ...o
+    })),
+    // 34 Fish: swimming right
+    34: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M22,50 C34,30 64,30 78,50 C64,70 34,70 22,50 Z",
+      fill: C.blue,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M24,50 L8,38 L12,50 L8,62 Z",
+      fill: C.lblue,
+      ...o
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "68",
+      cy: "46",
+      r: "2.4",
+      fill: C.white,
+      ...o,
+      strokeWidth: 1
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M44,40 C48,46 48,54 44,60 M54,40 C58,46 58,54 54,60",
+      ...ln,
+      strokeWidth: 1.2,
+      stroke: C.navy
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "86",
+      cy: "40",
+      r: "2",
+      fill: "none",
+      ...o,
+      strokeWidth: 1
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "90",
+      cy: "30",
+      r: "2.6",
+      fill: "none",
+      ...o,
+      strokeWidth: 1
+    })),
+    // 35 Anchor
+    35: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+      cx: "50",
+      cy: "18",
+      r: "6",
+      fill: "none",
+      stroke: C.dgrey,
+      strokeWidth: 4
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M50,24 L50,84",
+      ...ln,
+      stroke: C.dgrey,
+      strokeWidth: 6
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M36,34 L64,34",
+      ...ln,
+      stroke: C.dgrey,
+      strokeWidth: 5
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M20,62 C22,78 38,86 50,86 C62,86 78,78 80,62",
+      ...ln,
+      stroke: C.dgrey,
+      strokeWidth: 6
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M14,66 L20,56 L26,66 Z M74,66 L80,56 L86,66 Z",
+      fill: C.dgrey,
+      ...o
+    })),
+    // 36 Cross
+    36: /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: "M44,12 L56,12 L56,32 L76,32 L76,44 L56,44 L56,88 L44,88 L44,44 L24,44 L24,32 L44,32 Z",
+      fill: C.dbrown,
+      ...o
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M30,88 L70,88",
+      ...ln,
+      strokeWidth: 2.5
     }))
   };
   return /*#__PURE__*/React.createElement("svg", {
-    viewBox: "0 0 60 60",
+    viewBox: "0 0 100 100",
     width: size,
-    height: size
+    height: size,
+    "aria-hidden": "true"
   }, svgs[id] || /*#__PURE__*/React.createElement("circle", {
-    cx: "30",
-    cy: "30",
-    r: "20",
-    stroke: s,
-    strokeWidth: w,
-    fill: "none"
+    cx: "50",
+    cy: "50",
+    r: "30",
+    fill: C.lgrey,
+    ...o
   }));
 }
-// ——— Traditional engine. One set of helpers, used by all four spreads ———
 function staticTools(cards, question) {
   const v = weigh(cards, question);
   const love = isLoveQuestion(question);
@@ -2478,14 +3076,25 @@ function staticTools(cards, question) {
   const timing = () => {
     if (!question || !TIME_RE.test(question)) return null;
     const used = verdictCards(cards);
-    const fast = used.filter(c => FAST_S.has(c.id)), slow = used.filter(c => SLOW_S.has(c.id));
+    const fast = used.filter(c => FAST_S.has(c.id)),
+      slow = used.filter(c => SLOW_S.has(c.id));
     if (!fast.length && !slow.length) return null;
     if (fast.length > slow.length) return `Timing: ${names(fast)} ${fast.length === 1 ? "is a quick card" : "are quick cards"}, so this fits a short window.`;
     if (slow.length > fast.length) return `Timing: ${names(slow)} ${slow.length === 1 ? "is a slow card" : "are slow cards"}, so expect this to take its time.`;
     return `Timing: ${names(fast)} moves fast and ${names(slow)} moves slowly, so part of this comes soon and part of it takes longer.`;
   };
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  return { v, love, who, noun, pair, names, opening, timing, cap };
+  return {
+    v,
+    love,
+    who,
+    noun,
+    pair,
+    names,
+    opening,
+    timing,
+    cap
+  };
 }
 function staticLineReading(cards, question) {
   const t = staticTools(cards, question);
@@ -2500,16 +3109,14 @@ function staticLineReading(cards, question) {
 function staticSquareReading(cards, question) {
   const t = staticTools(cards, question);
   const line = (label, [a, b, c]) => `${label}, ${cards[a].name}, ${cards[b].name}, ${cards[c].name}: ${t.pair(cards[a], cards[b])}; ${t.pair(cards[b], cards[c])}.`;
-  return [t.opening(), `The center card is ${cards[4].name}, so everything here turns on this: ${t.noun(cards[4].id)}.`,
-    [line("Top row", [0, 1, 2]), line("Middle row", [3, 4, 5]), line("Bottom row", [6, 7, 8])].join("\n"),
-    [line("Left column", [0, 3, 6]), line("Middle column", [1, 4, 7]), line("Right column", [2, 5, 8])].join("\n"),
-    [line("Diagonal", [0, 4, 8]), line("Other diagonal", [2, 4, 6])].join("\n"),
-    t.timing()].filter(Boolean).join("\n\n");
+  return [t.opening(), `The center card is ${cards[4].name}, so everything here turns on this: ${t.noun(cards[4].id)}.`, [line("Top row", [0, 1, 2]), line("Middle row", [3, 4, 5]), line("Bottom row", [6, 7, 8])].join("\n"), [line("Left column", [0, 3, 6]), line("Middle column", [1, 4, 7]), line("Right column", [2, 5, 8])].join("\n"), [line("Diagonal", [0, 4, 8]), line("Other diagonal", [2, 4, 6])].join("\n"), t.timing()].filter(Boolean).join("\n\n");
 }
 function staticGrandTableau(cards, question) {
   const t = staticTools(cards, question);
   const at = id => cards.findIndex(c => c.id === id);
-  const m = at(28), row = Math.floor(m / 8), col = m % 8;
+  const m = at(28),
+    row = Math.floor(m / 8),
+    col = m % 8;
   const man = cards[m];
   const parts = [t.opening()];
   parts.push(`Your card, the Man, is in the house of the ${NAME_BY_ID[m + 1]}, so your position is colored by this: ${m + 1 === 28 ? "yourself, at full strength" : t.noun(m + 1)}.`);
@@ -2532,9 +3139,13 @@ function staticGrandTableau(cards, question) {
   };
   const w = at(29);
   parts.push(`${t.cap(t.noun(29))} is shown by the Woman, in the house of the ${NAME_BY_ID[w + 1]}: ${w + 1 === 29 ? "at full strength" : t.noun(w + 1)}.${reach(w)}`);
-  if (t.love) { const b = at(15); parts.push(`The love interest, Bear, is in the house of the ${NAME_BY_ID[b + 1]}: ${b + 1 === 15 ? "at full strength" : t.noun(b + 1)}.${reach(b)}`); }
+  if (t.love) {
+    const b = at(15);
+    parts.push(`The love interest, Bear, is in the house of the ${NAME_BY_ID[b + 1]}: ${b + 1 === 15 ? "at full strength" : t.noun(b + 1)}.${reach(b)}`);
+  }
   parts.push([[24, "Love"], [34, "Money"], [14, "Work"], [5, "Health"]].map(([id, label]) => {
-    const i = at(id), occ = cards[id - 1];
+    const i = at(id),
+      occ = cards[id - 1];
     if (occ.id === id) return `${label}: ${NAME_BY_ID[id]} is in its own house, at full strength.${reach(i)}`;
     return `${label}: ${NAME_BY_ID[id]} is in the house of the ${NAME_BY_ID[i + 1]} (${t.noun(i + 1)}), and ${occ.name} is in the house of the ${NAME_BY_ID[id]} (${t.noun(occ.id)}).${reach(i)}`;
   }).join("\n"));
@@ -2548,6 +3159,9 @@ function staticReading(cards, positions, question) {
   if (cards.length === 9) return staticSquareReading(cards, question);
   return staticLineReading(cards, question);
 }
+function cleanReadingText(t) {
+  return (t || "").replace(/\r\n/g, "\n").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|\s)\*(\S[^*\n]*?)\*(?=\s|[.,;:!?]|$)/g, "$1$2").replace(/^#{1,6}\s+/gm, "").replace(/^\s*[-*•]\s+/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+}
 async function generateReading(cards, positions, spreadLabel, question, sigId = 28) {
   const is9 = cards.length === 9;
   const is5 = cards.length === 5;
@@ -2558,8 +3172,8 @@ async function generateReading(cards, positions, spreadLabel, question, sigId = 
   const has = id => cards.some(c => c.id === id);
   const verdictInstruction = question ? questionIsYesNo ? `The question is a direct yes/no ask. ${NEGATIVE_RE.test(question) ? "" : `The answer has already been worked out from the drawn cards. Open with exactly this sentence: "${verdictLine(weighing)}" Do not change the answer, and make every paragraph support it. `}A neutral card such as Book, Letter or Crossroads is a detail of the answer, never a reason to withhold or reverse it. Never use "qualified yes", "qualified no", "if at all", "may or may not", "uncertain to land", or any other hedge as a substitute for a verdict. If the question is phrased in the negative ("Do my friends NOT…", "Won't he…"), first restate it in positive form in a few words, then give the verdict for the positive version.` : `The question is open-ended, not yes/no. Do NOT open with Yes or No. Open with one plain sentence that directly answers it. If it asks what the outcome will be, name the outcome in that sentence — say what happens, not that it is hard to say. No hedge words ("if at all", "may or may not", "uncertain to land").` : `No question was asked. Open with one plain sentence stating what the cards show — no Yes/No verdict language.`;
   const personRules = `2. PERSON CARDS
-${has(28) ? "- Man = the person asking (you). Always.\n" : ""}${loveQ ? `${has(15) ? "- Bear = the love interest: the person the question is about romantically, by name if the question names him or her. Not generic weight, money or substance.\n" : ""}${has(29) ? `- Woman = the partner card: ${has(15) && !isGT ? "the partner role in this situation. Bear is the named love interest; Woman shows the partnership side of it" : "the person the question is about romantically, whatever their gender"}. Never the person asking.\n` : ""}` : `${has(29) ? "- Woman = the main other person in the question, whatever their gender. If the question names no one, Woman is someone entering the picture — a person, never \"the matter itself\". Never the person asking.\n" : ""}${has(15) ? "- Bear reads at face value here: strength, power, money. It is not a person card.\n" : ""}`}- If the question is about two other people, read the person cards as them.
-- Assign person cards fresh for every reading.`;
+${has(28) ? "- Man = the person asking (you). Always.\n" : ""}${loveQ ? `${has(15) ? "- Bear = the love interest: the person the question is about romantically, by name if the question names him or her. Not generic weight, money or substance.\n" : ""}${has(29) ? `- Woman = the partner card: ${has(15) && !isGT ? "the partner role in this situation. Bear is the named love interest; Woman shows the partnership side of it" : "the person the question is about romantically, whatever their gender"}. Never the person asking.\n` : ""}` : `${has(29) ? '- Woman = the main other person in the question, whatever their gender. If the question names no one, Woman is your partner card: a partner or romantic interest in this matter, never a stranger with no tie to you and never "the matter itself". Never the person asking.\n' : ""}${has(15) ? "- Bear reads at face value here: strength, power, money. It is not a person card.\n" : ""}`}- If the question is about two other people, read the person cards as them.
+- Assign person cards fresh for every reading.${has(29) ? '\n- The Woman card stands for a person whatever their gender. Never call that person "she", "her" or "a woman" unless the question names a woman: use their name, "this person" or "your partner card".' : ""}`;
   const topicNotes = cards.map(c => [c, topicMeaning(c.id, weighing.topics)]).filter(([, m]) => m);
   const nm = list => list.length ? list.map(c => c.name).join(", ") : "none";
   const weighingFacts = `TOPIC FIRST (applies to every card, in every line, row, column and diagonal)
@@ -2579,6 +3193,8 @@ Answer only as specifically as the cards support. When the cards don't support a
 - Never use missing cards as evidence. "No Fox, so no deception" is not allowed. Absent cards prove nothing. Never describe what is absent from the spread at all ("no card of action appears", "nothing on his side", "no Man in the line").
 - Use recognizable traditional meanings. Do not bend a card's meaning to fit the question (e.g. House does not become "an authentic card layout").
 - Read forward only. Every card describes what is ahead, never the past. Do not say what "has been", "is receding" or "is behind you".
+- Never invent a timeline. No times of day ("opens the day", "by evening", "by its end") and no first-this-then-that schedule. Speak to timing only from the TIMING NOTES and the question's own timeframe.
+- Do not end with a paragraph that sums up or restates what you already said. Stop after the last new point.
 - Never mention an undrawn card, not even to say it is missing or that someone "has no card".
 - Say who moves toward whom only if a drawn card shows it. If the Man was not drawn, do not write "toward you".
 - Read cards in the context of the question, not by automatic association. Snake does not automatically mean lying or a third party. Tree does not automatically mean health.
@@ -2681,7 +3297,7 @@ L. NO UNDRAWN CARDS
   const lbl = c => {
     if (c.id === 28) return "Man (querent)";
     if (loveQ && c.id === 15) return counterpartName ? `Bear (love interest: ${counterpartName})` : "Bear (love interest)";
-    if (c.id === 29) return loveQ ? counterpartName && !has(15) ? `Woman (partner card: ${counterpartName})` : "Woman (partner card)" : counterpartName ? `Woman (counterpart: ${counterpartName})` : "Woman (counterpart)";
+    if (c.id === 29) return loveQ ? counterpartName && !has(15) ? `Woman (partner card: ${counterpartName})` : "Woman (partner card)" : counterpartName ? `Woman (counterpart: ${counterpartName})` : "Woman (partner card)";
     return c.name;
   };
   const ORD = ["first", "second", "third", "fourth", "fifth"];
@@ -2718,8 +3334,16 @@ ${["Heart", "Fish", "Fox", "Tree"].map(domainName => {
   const womanIdx = cards.findIndex(c => c.id === 29);
   const where = idx => idx === -1 ? null : isGT || is9 ? `position ${idx + 1}` : lineLabel(idx);
   const bearIdx = cards.findIndex(c => c.id === 15);
-  const personFacts = [manIdx !== -1 && `- Man (the person asking) is at ${where(manIdx)}.`, bearIdx !== -1 && loveQ && `- Bear (the love interest${counterpartName ? `: ${counterpartName}` : ""}) is at ${where(bearIdx)}.`, womanIdx !== -1 && `- Woman (${loveQ ? "the partner card" : "the main other person"}) is at ${where(womanIdx)}.`].filter(Boolean).join("\n").replace(/^(?=.)/, "PERSON CARDS IN THIS DRAW (fixed — use exactly as stated):\n");
+  const personFacts = [manIdx !== -1 && `- Man (the person asking) is at ${where(manIdx)}.`, bearIdx !== -1 && loveQ && `- Bear (the love interest${counterpartName ? `: ${counterpartName}` : ""}) is at ${where(bearIdx)}.`, womanIdx !== -1 && `- Woman (${loveQ || !counterpartName ? "the partner card" : "the main other person"}) is at ${where(womanIdx)}. Do not call that person "she" unless the question names a woman.`].filter(Boolean).join("\n").replace(/^(?=.)/, "PERSON CARDS IN THIS DRAW (fixed — use exactly as stated):\n");
+  const dirFacts = buildDirectionFacts(cards, lbl);
+  const timingFacts = buildTimingFacts(cards, lbl);
+  const dirTimeBlock = `DIRECTION FACTS FOR THIS DRAW (fixed — the way each drawn figure faces in the card art, and what touches each side; use exactly as stated):
+${dirFacts.length ? dirFacts.join("\n") : "- None of the drawn cards has a direction. Do not mention direction."}
+- Use these facts: say which card a figure looks or moves toward and which card is behind it, and apply each card's direction rule. Never mention direction for a card that has none, and never invent one.
 
+TIMING NOTES FOR THE DRAWN CARDS (the reader's own timing notes; use these for any speed or timing call):
+${timingFacts.join("\n")}
+- Weigh card speed against the question's timeframe. Clover is small and brief; Tree and Anchor are slow; Key is not a speed card.`;
   const gtPrompt = `You are an expert Lenormand reader. You are reading a Grand Tableau — all 36 cards.
 
 Layout: positions 1–32 form an 8×4 grid (8 columns, 4 rows, left to right, top to bottom). Positions 33–36 are the four fate cards laid beneath the grid, under columns 3–6 (33 under column 3, 34 under column 4, 35 under column 5, 36 under column 6). They are not part of the grid's rows, so they do not count as neighbors, diagonal or knight-move partners of row-4 cards.
@@ -2728,7 +3352,9 @@ ${coreRules}
 
 ${personFacts}
 
-The querent's significator is the Man (28). The Woman (29) is the counterpart, read by her distance and direction from the Man. When describing what lies "between" the Man and the Woman, only name cards that genuinely sit on the direct row, column, or diagonal path connecting their two positions — do not pull in a nearby card just because it's in the general area if it doesn't actually lie on that path.
+${dirTimeBlock}
+
+The querent's significator is the Man (28). The Woman (29) is the partner card, read by its distance and direction from the Man; never call the person it stands for "she" unless the question names a woman. When describing what lies "between" the Man and the Woman, only name cards that genuinely sit on the direct row, column, or diagonal path connecting their two positions — do not pull in a nearby card just because it's in the general area if it doesn't actually lie on that path.
 
 ${positionFacts}
 
@@ -2758,6 +3384,8 @@ ${positionFacts}
 ${coreRules}
 
 ${personFacts}
+
+${dirTimeBlock}
 
 The center cell touches all eight other cells in this grid — if Heart or Ring happens to occupy the center, that alone does NOT make it "near" the Woman for any purpose, since it would trivially apply to every card on the board.
 
@@ -2807,6 +3435,8 @@ ${coreRules}
 
 ${personFacts}
 
+${dirTimeBlock}
+
 Lenormand reading rules (follow strictly):
 1. Lenormand cards derive their meaning through combination with their neighbors. Never read a card in isolation — always state what the card means in context of what flanks it.
 2. For a 3-card line: read as a noun+verb+noun or subject+condition+outcome combination. The center card is modified by both flanking cards.
@@ -2831,7 +3461,8 @@ Lead with the verdict.`;
       return "";
     }
   })();
-  const timeoutMs = isGT ? 260000 : is9 ? 180000 : is5 ? 120000 : 100000;
+  const timeoutMs = isGT ? 600000 : is9 ? 360000 : is5 ? 240000 : 180000;
+  const idleMs = 120000;
   const attemptOnce = async (messages = [{
     role: "user",
     content: prompt
@@ -2845,16 +3476,26 @@ Lead with the verdict.`;
       headers["anthropic-dangerous-direct-browser-access"] = "true";
     }
     const controller = new AbortController();
+    let idleId;
+    const bump = () => {
+      clearTimeout(idleId);
+      idleId = setTimeout(() => controller.abort(), idleMs);
+    };
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-    let response;
+    let text = "";
+    let stopReason = "";
     try {
-      response = await fetch("https://api.anthropic.com/v1/messages", {
+      bump();
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers,
         signal: controller.signal,
         body: JSON.stringify({
           model: "claude-sonnet-5",
-          max_tokens: isGT || is9 ? 20000 : 8000,
+          // Room for the model's thinking plus the reading. The old limits (4,000 to 20,000) could be
+          // used up by thinking alone, which left no text and sent you to the traditional engine.
+          max_tokens: isGT ? 64000 : is9 ? 32000 : 16000,
+          stream: true,
           thinking: {
             type: "adaptive"
           },
@@ -2864,19 +3505,58 @@ Lead with the verdict.`;
           messages
         })
       });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(`api_error_${response.status}: ${data?.error?.message || "unknown"}`);
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      for (;;) {
+        const {
+          done,
+          value
+        } = await reader.read();
+        if (done) break;
+        bump();
+        buf += decoder.decode(value, {
+          stream: true
+        });
+        let cut;
+        while ((cut = buf.indexOf("\n\n")) !== -1) {
+          const chunk = buf.slice(0, cut);
+          buf = buf.slice(cut + 2);
+          const data = chunk.split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trim()).join("");
+          if (!data) continue;
+          let ev;
+          try {
+            ev = JSON.parse(data);
+          } catch {
+            continue;
+          }
+          if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") text += ev.delta.text;else if (ev.type === "message_delta" && ev.delta?.stop_reason) stopReason = ev.delta.stop_reason;else if (ev.type === "error") {
+            const et = ev.error?.type || "";
+            const code = et === "overloaded_error" ? 529 : et === "rate_limit_error" ? 429 : 500;
+            throw new Error(`api_error_${code}: ${ev.error?.message || et || "stream error"}`);
+          }
+        }
+      }
+    } catch (err) {
+      // Keep a reading that was well under way when the connection dropped.
+      if (text.trim().length > 400) return {
+        text,
+        truncated: true
+      };
+      throw err;
     } finally {
+      clearTimeout(idleId);
       clearTimeout(timeoutId);
     }
-    const data = await response.json();
-    if (!response.ok) throw new Error(`api_error_${response.status}: ${data?.error?.message || "unknown"}`);
-    const text = data?.content?.find?.(b => b.type === "text")?.text;
-    if (!text) {
-      const blockTypes = Array.isArray(data?.content) ? data.content.map(b => b.type).join(",") : "no_content_array";
-      throw new Error(`no_text: stop_reason=${data?.stop_reason || "?"} blocks=[${blockTypes}]`);
-    }
+    if (stopReason === "refusal") throw new Error("refusal: the AI declined to read this question");
+    if (!text.trim()) throw new Error(`no_text: stop_reason=${stopReason || "?"}`);
     return {
       text,
-      truncated: data?.stop_reason === "max_tokens"
+      truncated: stopReason === "max_tokens"
     };
   };
 
@@ -2903,7 +3583,8 @@ Lead with the verdict.`;
           }], "low");
           if (fixed.truncated) break;
           const left = auditReading(fixed.text, cards, question, weighing);
-          const wasWrong = contradictsVerdict(r.text, question, weighing), isWrong = contradictsVerdict(fixed.text, question, weighing);
+          const wasWrong = contradictsVerdict(r.text, question, weighing),
+            isWrong = contradictsVerdict(fixed.text, question, weighing);
           if (wasWrong && !isWrong || wasWrong === isWrong && left.length < issues.length) {
             r = fixed;
             issues = left;
@@ -2921,7 +3602,7 @@ Lead with the verdict.`;
         };
       }
       return {
-        text: r.truncated ? `${r.text}\n\n[This reading was cut off before finishing — please try again.]` : r.text,
+        text: r.truncated ? `${cleanReadingText(r.text)}\n\n[This reading was cut off before finishing — please try again.]` : cleanReadingText(r.text),
         source: "ai",
         truncated: r.truncated
       };
@@ -3057,6 +3738,8 @@ function LCard({
   const shortKey = card.key.split(", ").slice(0, 2).join(" · ");
   const W = compact ? 86 : 110,
     H = compact ? 132 : 175;
+  const ins = INSETS[card.id];
+  const insColor = ins && ins.red ? "#c0392b" : "#1a1a1a";
   return /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
@@ -3065,7 +3748,7 @@ function LCard({
       gap: "8px",
       opacity: show ? 1 : 0,
       transform: show ? "translateY(0) scale(1)" : "translateY(22px) scale(0.92)",
-      transition: `opacity .5s ease ${idx * (compact ? .025 : .1)}s, transform .55s cubic-bezier(.34,1.4,.64,1) ${idx * (compact ? .025 : .1)}s`
+      transition: `opacity .5s ease ${idx * (compact ? 0.025 : 0.1)}s, transform .55s cubic-bezier(.34,1.4,.64,1) ${idx * (compact ? 0.025 : 0.1)}s`
     }
   }, showPos && /*#__PURE__*/React.createElement("div", {
     style: {
@@ -3079,110 +3762,94 @@ function LCard({
   }, pos), /*#__PURE__*/React.createElement("div", {
     onMouseEnter: () => setHov(true),
     onMouseLeave: () => setHov(false),
+    title: ins ? `${card.name} · ${ins.rank}${ins.suit}` : card.name,
     style: {
       width: `${W}px`,
       height: `${H}px`,
-      background: CAT_BG[card.cat] || CAT_BG.shadow,
-      border: `1px solid rgba(220,190,255,${hov ? .7 : .3})`,
+      background: "#faf6ec",
+      border: `1.5px solid ${hov ? "#5e5038" : "#8a7a5a"}`,
       borderRadius: "6px",
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
       justifyContent: "space-between",
-      padding: compact ? "8px 6px 8px" : "10px 8px 10px",
-      boxShadow: hov ? "0 0 28px rgba(180,140,240,.35),0 8px 32px rgba(0,0,0,.5)" : "0 0 10px rgba(180,140,240,.1),0 4px 16px rgba(0,0,0,.4)",
+      padding: compact ? "6px 5px 7px" : "8px 7px 9px",
+      boxShadow: hov ? "0 6px 22px rgba(0,0,0,.45)" : "0 3px 12px rgba(0,0,0,.35)",
       transition: "box-shadow .3s,border-color .3s",
       position: "relative",
-      overflow: "hidden"
+      overflow: "hidden",
+      boxSizing: "border-box"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       position: "absolute",
-      inset: 0,
-      background: "radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.3) 100%)",
-      pointerEvents: "none"
-    }
-  }), [[6, 8, "normal"], ["auto", 8, "rotate(180deg)"], ["auto", "auto", "normal"]].map(([t, l, rot], ci) => /*#__PURE__*/React.createElement("div", {
-    key: ci,
-    style: {
-      position: "absolute",
-      top: t === "auto" ? "auto" : t,
-      bottom: t === "auto" ? 4 : "auto",
-      left: l === "auto" ? "auto" : l,
-      right: l === "auto" ? 4 : "auto",
-      fontSize: "7px",
-      color: "rgba(220,190,255,.35)",
+      top: compact ? 4 : 5,
+      left: compact ? 5 : 6,
+      fontSize: compact ? "9px" : "10px",
+      color: "#6b5a3a",
       fontFamily: "'Cinzel',serif",
-      transform: rot,
+      fontWeight: 700,
       lineHeight: 1
     }
-  }, card.id)), /*#__PURE__*/React.createElement("div", {
-    "aria-hidden": "true",
+  }, card.id), ins && /*#__PURE__*/React.createElement("div", {
+    "aria-label": `${ins.rank} of ${ins.suitName}`,
     style: {
       position: "absolute",
-      top: 4,
-      right: 4,
-      zIndex: 1,
-      padding: "1px 3px",
+      top: compact ? 4 : 5,
+      right: compact ? 4 : 5,
+      width: compact ? "17px" : "21px",
+      height: compact ? "24px" : "29px",
+      background: "#ffffff",
+      border: "1px solid #8a7a5a",
       borderRadius: "3px",
-      background: "#fbf6ea",
-      color: /[♥♦]/.test(INSET[card.id]) ? "#b3151b" : "#161616",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      color: insColor,
       fontFamily: "Georgia,serif",
-      fontSize: compact ? "10px" : "12px",
       fontWeight: 700,
-      lineHeight: 1.15
+      lineHeight: 1
     }
-  }, INSET[card.id] + "\uFE0E"), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
-      position: "relative",
+      fontSize: compact ? "9px" : "11px"
+    }
+  }, ins.rank), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: compact ? "10px" : "12px"
+    }
+  }, ins.suit)), /*#__PURE__*/React.createElement("div", {
+    style: {
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      marginTop: compact ? "2px" : "4px"
+      marginTop: compact ? "14px" : "16px"
     }
   }, /*#__PURE__*/React.createElement(CardArt, {
     id: card.id,
-    size: compact ? 40 : 54
+    size: compact ? 54 : 74
   })), /*#__PURE__*/React.createElement("div", {
     style: {
-      width: compact ? "40px" : "50px",
-      height: "1px",
-      background: "linear-gradient(to right,transparent,rgba(220,190,255,.45),transparent)",
-      position: "relative"
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
       textAlign: "center",
-      color: "#ffffff",
+      color: "#2b2215",
       fontFamily: "'Cormorant Garamond','Georgia',serif",
-      fontSize: compact ? "11px" : "12px",
+      fontSize: compact ? "11px" : "12.5px",
       fontWeight: 700,
-      fontStyle: "italic",
-      lineHeight: 1.3,
-      padding: "0 4px",
-      position: "relative"
+      lineHeight: 1.2,
+      padding: "0 3px"
     }
-  }, card.name), !compact && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: "50px",
-      height: "1px",
-      background: "linear-gradient(to right,transparent,rgba(220,190,255,.45),transparent)",
-      position: "relative"
-    }
-  }), /*#__PURE__*/React.createElement("div", {
+  }, card.name), !compact && /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "center",
-      color: "#ffffff",
+      color: "#5e5038",
       fontFamily: "'Cormorant Garamond','Georgia',serif",
       fontSize: "9.5px",
       fontWeight: 700,
-      lineHeight: 1.45,
-      letterSpacing: ".3px",
-      marginBottom: "2px",
-      padding: "0 2px",
-      position: "relative"
+      lineHeight: 1.35,
+      padding: "0 2px"
     }
-  }, shortKey))));
+  }, shortKey)));
 }
 
 // Read-aloud using the device's built-in speech (no network, no cost). Voice and speed are remembered per device.
@@ -3316,7 +3983,8 @@ function CopyButton({
     const cardLine = drawn.map(c => c.name).join(" · ");
     const engine = source === "ai" ? `Engine: AI · ${APP_VERSION}` : source === "static" ? `Engine: TRADITIONAL (fallback) · ${APP_VERSION}` : null;
     const header = ["✦ LENORMAND READING ✦", spreadLabel, question ? `Question: "${question}"` : null, `Cards: ${cardLine}`, engine, "─────────────────────────"].filter(Boolean).join("\n");
-    const full = `${header}\n\n${text}`;
+    const vp = verdictPair(question, drawn, text);
+    const full = `${header}\n\n${text}${vp ? `\n\n${vp.text}` : ""}`;
     try {
       const ta = document.createElement("textarea");
       ta.value = full;
@@ -3363,7 +4031,9 @@ function loadJournal() {
 function saveJournal(entries) {
   try {
     localStorage.setItem(JOURNAL_KEY, JSON.stringify(entries));
-  } catch {/* storage full or unavailable — reading still shown, just not persisted */}
+  } catch {
+    /* storage full or unavailable — reading still shown, just not persisted */
+  }
 }
 function fmtDate(ts) {
   return new Date(ts).toLocaleString(undefined, {
@@ -3418,7 +4088,7 @@ function JournalEntry({
     }
   }, entry.question ? `"${entry.question}"` : /*#__PURE__*/React.createElement("span", {
     style: {
-      opacity: .5
+      opacity: 0.5
     }
   }, "No question — open reading"))), /*#__PURE__*/React.createElement("span", {
     style: {
@@ -3447,15 +4117,26 @@ function JournalEntry({
     show: true,
     showPos: false,
     compact: true
-  }))), /*#__PURE__*/React.createElement("p", {
+  }))), /*#__PURE__*/React.createElement(VerdictPair, {
+    question: entry.question,
+    cards: cards,
+    text: entry.text,
+    small: true
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: "16px"
+    }
+  }, /*#__PURE__*/React.createElement(ReadingParas, {
+    className: "journal-body",
+    text: entry.text,
     style: {
       fontSize: "15px",
       lineHeight: 1.9,
       color: "#1a1008",
-      whiteSpace: "pre-wrap",
-      marginBottom: "16px"
+      whiteSpace: "pre-line",
+      overflowWrap: "anywhere"
     }
-  }, entry.text), /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: "16px",
       textAlign: "center"
@@ -3474,6 +4155,7 @@ function JournalEntry({
 function LenormandOracle() {
   const [spreadKey, setSpreadKey] = useState("3");
   const [question, setQuestion] = useState("");
+  const [readQ, setReadQ] = useState("");
   const [drawn, setDrawn] = useState([]);
   const [show, setShow] = useState(false);
   const [shuffling, setShuffling] = useState(false);
@@ -3525,7 +4207,7 @@ function LenormandOracle() {
     setReading("");
     setPhase("cards");
     setTimeout(() => {
-      const shuffled = [...CARDS].sort(() => Math.random() - .5);
+      const shuffled = [...CARDS].sort(() => Math.random() - 0.5);
       setDrawn(shuffled.slice(0, spread.positions.length));
       setShuffling(false);
       setTimeout(() => setShow(true), 80);
@@ -3535,6 +4217,7 @@ function LenormandOracle() {
     if (!drawn.length) return;
     setPhase("reading");
     setReading("");
+    setReadQ(question);
     const result = await generateReading(drawn, spread.positions, spread.label, question, 28);
     setReading(result.text);
     setSource(result.source);
@@ -3629,6 +4312,8 @@ function LenormandOracle() {
         .btn:hover{background:linear-gradient(135deg,rgba(40,25,5,.18),rgba(40,25,5,.08));border-color:rgba(40,25,5,.75);box-shadow:0 0 22px rgba(40,25,5,.12);}
         .btn.ghost{opacity:.6;}
         .reading-body{animation:fadeUp .7s ease-out;font-weight:700;}
+        html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+        @media (max-width:600px){.reading-box{padding:18px !important;}.reading-body p{font-size:16px !important;line-height:1.8 !important;}}
         textarea{outline:none;resize:vertical;font-weight:700;}
         textarea::placeholder{color:rgba(40,25,5,.38);font-style:italic;}
       `), /*#__PURE__*/React.createElement("header", {
@@ -3729,7 +4414,7 @@ function LenormandOracle() {
     }
   }, "Your Question ", /*#__PURE__*/React.createElement("span", {
     style: {
-      opacity: .55,
+      opacity: 0.55,
       fontStyle: "italic"
     }
   }, "(optional)")), /*#__PURE__*/React.createElement("textarea", {
@@ -3923,6 +4608,7 @@ function LenormandOracle() {
     showPos: false,
     compact: true
   }))))), phase === "reading" && /*#__PURE__*/React.createElement("div", {
+    className: "reading-box",
     style: {
       background: "rgba(255,255,255,.6)",
       border: "1px solid rgba(40,25,5,.12)",
@@ -3939,15 +4625,21 @@ function LenormandOracle() {
       color: "rgba(40,25,5,.42)",
       animation: "pulse 1.4s infinite"
     }
-  }, "READING THE CARDS · · ·") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+  }, "READING THE CARDS · · ·") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ReadingParas, {
     className: "reading-body",
+    text: reading,
     style: {
       fontSize: "16px",
       lineHeight: 1.95,
       color: "#1a1008",
-      whiteSpace: "pre-wrap"
+      whiteSpace: "pre-line",
+      overflowWrap: "anywhere"
     }
-  }, reading), source && /*#__PURE__*/React.createElement("p", {
+  }), /*#__PURE__*/React.createElement(VerdictPair, {
+    question: readQ,
+    cards: drawn,
+    text: reading
+  }), source && /*#__PURE__*/React.createElement("p", {
     style: {
       textAlign: "right",
       fontSize: "10px",
@@ -3986,7 +4678,7 @@ function LenormandOracle() {
     text: reading,
     drawn: drawn,
     spreadLabel: spread.label,
-    question: question,
+    question: readQ,
     source: source
   }), phase === "reading" && reading && /*#__PURE__*/React.createElement(ListenButton, {
     text: reading
@@ -4055,7 +4747,6 @@ function LenormandOracle() {
   }, "Version ", APP_VERSION)));
 }
 ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(LenormandOracle));
-
 </script>
 <script>
 if ("serviceWorker" in navigator) {
